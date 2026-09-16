@@ -1,0 +1,102 @@
+{
+  "model": "RandomForestClassifier(n_estimators=200)",
+  "dataset": "atharvaingle/crop-recommendation-dataset (Kaggle), filtered to Pakistan-relevant crops",
+  "feature_order": [
+    "N",
+    "P",
+    "K",
+    "temperature",
+    "humidity",
+    "ph",
+    "rainfall"
+  ],
+  "feature_ranges_in_training_data": {
+    "N": {
+      "min": 0.0,
+      "max": 140.0
+    },
+    "P": {
+      "min": 5.0,
+      "max": 145.0
+    },
+    "K": {
+      "min": 5.0,
+      "max": 205.0
+    },
+    "temperature": {
+      "min": 8.825674745,
+      "max": 41.94865736
+    },
+    "humidity": {
+      "min": 14.25803981,
+      "max": 94.99897537
+    },
+    "ph": {
+      "min": 3.504752314,
+      "max": 9.93509073
+    },
+    "rainfall": {
+      "min": 20.21126747,
+      "max": 298.5601175
+    }
+  },
+  "notes": {
+    "rainfall": "annual/seasonal rainfall in mm - NOT a live weather reading",
+    "temperature": "average temperature in deg C - NOT a live weather reading"
+  },
+  "crops": [
+    "apple",
+    "banana",
+    "blackgram",
+    "chickpea",
+    "cotton",
+    "grapes",
+    "kidneybeans",
+    "lentil",
+    "maize",
+    "mango",
+    "mothbeans",
+    "mungbean",
+    "muskmelon",
+    "orange",
+    "pigeonpeas",
+    "pomegranate",
+    "rice",
+    "watermelon"
+  ],
+  "dropped_crops": [
+    "coconut",
+    "coffee",
+    "jute",
+    "papaya"
+  ],
+  "test_accuracy_percent": 99.72,
+  "cv_comparison_percent": {
+    "Decision Tree": {
+      "mean": 98.89,
+      "std": 0.64
+    },
+    "KNN (k=5)": {
+      "mean": 97.78,
+      "std": 1.09
+    },
+    "Naive Bayes": {
+      "mean": 99.79,
+      "std": 0.28
+    },
+    "Random Forest": {
+      "mean": 99.93,
+      "std": 0.14
+    }
+  },
+  "feature_importance_percent": {
+    "rainfall": 22.5,
+    "humidity": 21.0,
+    "K": 16.7,
+    "P": 16.0,
+    "N": 11.5,
+    "temperature": 7.2,
+    "ph": 5.2
+  },
+  "sklearn_version": "1.9.1"
+}
