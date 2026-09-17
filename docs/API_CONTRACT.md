@@ -152,5 +152,7 @@ Every error uses the same shape:
 | 400 | `invalid_input` | Missing or non-numeric field, bad `crop` value |
 | 400 | `no_image` | No `image` field in the upload |
 | 400 | `bad_image` | File is not a readable JPEG/PNG |
+| 404 | `not_found` | Wrong address, e.g. `/api/recomend-crop` |
+| 405 | `method_not_allowed` | Wrong method, e.g. `GET` on a `POST` endpoint |
 | 413 | `image_too_large` | Image over 10 MB |
 | 500 | `server_error` | Anything unexpected |

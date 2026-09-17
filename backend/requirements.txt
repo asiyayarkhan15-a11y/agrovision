@@ -1,0 +1,10 @@
+flask>=3.0
+flask-cors>=5.0
+gunicorn>=23.0
+ai-edge-litert>=1.0
+numpy>=1.26
+pillow>=10.0
+pandas>=2.2
+joblib>=1.4
+# must match the version the crop model was saved with (see ml/models/crop_recommender_v1.json)
+scikit-learn==1.9.1
