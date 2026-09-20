@@ -17,7 +17,7 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 | Flask REST API, deployed online | Maize, potato, sugarcane disease detection |
 | Mobile app screens connected to the API | Wheat & sugarcane in crop recommendation |
 | Urdu support (labels, crop & disease names) | IoT sensors, offline mode |
-| Firebase login: sign up, log in, password reset, stay logged in, guest | |
+| Supabase login: sign up, log in, password reset, stay logged in, guest | |
 | ⭐ Weather card (OpenWeatherMap) | |
 
 ---
@@ -30,7 +30,7 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 | 2 | Wed 16 Sep | Datasets on Kaggle; data prep (375 duplicates removed, 5,228 images); disease model v1 **92.6%**; v2 experiment rejected; crop model **99.7%**; API contract; backend written | ✅ |
 | 3 | Thu 17 Sep | Run backend locally + 3 tests ✅; push; **deploy backend to Render**; open `/api/health` from phone on mobile data | 🔄 |
 | 4 | Fri 18 Sep | App foundation: navigation, colours from mockups, API client (one place for the server URL), `en.json` / `ur.json` set up; Home screen (static) — **done early on 17 Sep** | ✅ |
-| 4b | Thu 17 Sep | Welcome (swipe) + Log in / Sign up screens; **Firebase Authentication** (email/password, reset link, stay logged in, guest) | 🔄 |
+| 4b | Thu 17 Sep | Welcome (swipe) + Log in / Sign up screens; **Supabase Authentication** (email/password, reset link, stay logged in, guest) — tested on phone | ✅ |
 | 5 | Sat 19 Sep | Soil input screen (7 fields, units, validation) → calls `/api/recommend-crop` | ⬜ |
 | 6 | Sun 20 Sep | Crop result screen: top crops, confidence bars, out-of-range warnings, loading + error states | ⬜ |
 | 7 | Mon 21 Sep | **Buffer** / catch-up. Start collecting field test photos | ⬜ |
@@ -80,6 +80,13 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 3. **No new features after Day 22.**
 4. **Live weather is never fed into the crop model** — it expects seasonal averages.
 5. **Asiya commits and pushes to GitHub herself.**
+
+## Decisions to explain in the report
+
+- **Supabase (Postgres) replaces Firebase** for authentication and storage, although the proposal named
+  Firebase Auth. Reason: relational tables for profiles, scan history and yield records, so the report can
+  show an ER diagram and SQL schema, with Row Level Security per farmer. Tell the supervisor before the milestone.
+- Free Supabase projects pause after 7 days without activity — open the dashboard weekly and on demo day.
 
 ## Findings to put in the report
 

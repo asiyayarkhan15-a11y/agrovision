@@ -2,7 +2,7 @@
 //
 // While testing locally: your laptop's Wi-Fi IP (run `ipconfig`), phone on the same Wi-Fi.
 // After the Render deploy: replace with https://<service-name>.onrender.com
-export const API_BASE_URL = "http://192.168.1.10:5000";
+export const API_BASE_URL = "http://192.168.1.6:5000";
 
 // Render's free tier can take ~60 s to wake up, so allow a long timeout.
 const TIMEOUT_MS = 70000;

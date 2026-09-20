@@ -41,9 +41,11 @@
     "errorEmailInUse": "An account with this email already exists. Try logging in.",
     "errorTooMany": "Too many attempts. Please wait a few minutes and try again.",
     "errorNetwork": "No internet connection. Check your connection and try again.",
-    "errorNotConfigured": "Login is not set up yet (Firebase config missing).",
+    "errorNotConfigured": "Login is not set up yet (Supabase config missing).",
     "errorGeneric": "Something went wrong. Please try again.",
-    "resetSent": "If an account exists for {{email}}, a password reset link has been sent. Check your inbox."
+    "resetSent": "If an account exists for {{email}}, a password reset link has been sent. Check your inbox.",
+    "errorEmailNotConfirmed": "Confirm your email first. Check your inbox for the confirmation link.",
+    "confirmEmailSent": "Account created. Confirm {{email}} from the link we sent, then log in."
   },
   "home": {
     "morning": "Good morning",
@@ -67,7 +69,23 @@
   "crops": {
     "wheat": "Wheat",
     "rice": "Rice",
-    "cotton": "Cotton"
+    "cotton": "Cotton",
+    "apple": "Apple",
+    "banana": "Banana",
+    "blackgram": "Black gram",
+    "chickpea": "Chickpea",
+    "grapes": "Grapes",
+    "kidneybeans": "Kidney beans",
+    "lentil": "Lentil",
+    "maize": "Maize",
+    "mango": "Mango",
+    "mothbeans": "Moth beans",
+    "mungbean": "Mung bean",
+    "muskmelon": "Muskmelon",
+    "orange": "Orange",
+    "pigeonpeas": "Pigeon peas",
+    "pomegranate": "Pomegranate",
+    "watermelon": "Watermelon"
   },
   "tabs": {
     "home": "Home",
@@ -93,5 +111,41 @@
     "about": "About AGROVision",
     "version": "Version {{version}}",
     "logout": "Log out"
+  },
+  "soil": {
+    "title": "Crop recommendation",
+    "subtitle": "Enter your soil test values and seasonal averages.",
+    "note": "Use seasonal averages, not today's weather. The model was trained on season-long values.",
+    "example": "Use example values",
+    "submit": "Get recommendation",
+    "N": "Nitrogen (N)",
+    "P": "Phosphorus (P)",
+    "K": "Potassium (K)",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "ph": "Soil pH",
+    "rainfall": "Rainfall",
+    "unitKgHa": "kg/ha",
+    "unitC": "°C",
+    "unitPercent": "%",
+    "unitMm": "mm / season",
+    "range": "Usual {{min}} – {{max}}",
+    "errorRequired": "Required",
+    "errorNumber": "Enter a number"
+  },
+  "result": {
+    "title": "Recommended crops",
+    "loading": "Checking your soil…",
+    "loadingNote": "The server may take up to a minute to wake up.",
+    "bestMatch": "BEST MATCH",
+    "match": "{{value}}% match",
+    "others": "Other options",
+    "warningsTitle": "Outside the usual range",
+    "warningsText": "These values are outside what the model saw during training, so the result is less reliable:",
+    "warningField": "{{field}}: {{value}} (usual {{min}} – {{max}})",
+    "retry": "Try again",
+    "edit": "Change values",
+    "errorTitle": "Could not get a recommendation",
+    "model": "Model: {{version}}"
   }
 }

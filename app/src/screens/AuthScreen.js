@@ -101,8 +101,18 @@ export default function AuthScreen({ navigation }) {
     setLoading(true);
     setNotice(null);
     try {
-      if (isSignup) await session.signUp(form.name.trim(), form.email.trim(), form.password);
-      else await session.logIn(form.email.trim(), form.password);
+      if (isSignup) {
+        const loggedIn = await session.signUp(form.name.trim(), form.email.trim(), form.password);
+        if (!loggedIn) {
+          // the project has email confirmation switched on
+          setNotice({ kind: "success", text: t("auth.confirmEmailSent", { email: form.email.trim() }) });
+          setMode("login");
+          setLoading(false);
+          return;
+        }
+      } else {
+        await session.logIn(form.email.trim(), form.password);
+      }
       goToApp();
     } catch (e) {
       setNotice({ kind: "error", text: t(authErrorKey(e)) });
