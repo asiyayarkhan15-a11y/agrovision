@@ -39,8 +39,8 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 
 | Day | Date | Task | Status |
 |---|---|---|---|
-| 8 | Tue 22 Sep | Disease screen: pick crop (wheat/rice/cotton) → camera or gallery → upload to `/api/detect-disease` | ⬜ |
-| 9 | Wed 23 Sep | Result screen for all 3 statuses: `ok`, `not_confident` (retake + top 3), `unclear_image` (retake) | ⬜ |
+| 8 | Tue 22 Sep | Disease screen: pick crop (wheat/rice/cotton) → camera or gallery → upload to `/api/detect-disease` — built 20 Sep | 🔄 |
+| 9 | Wed 23 Sep | Result screen for all 3 statuses: `ok`, `not_confident` (retake + top 3), `unclear_image` (retake) — built, needs phone test | 🔄 |
 | 10 | Thu 24 Sep | Treatment research: organic, chemical, prevention for the **11 diseases**, from agricultural extension sources — **no invented dosages** | ⬜ |
 | 11 | Fri 25 Sep | `backend/data/treatments.json` served in the API; Treatment screen in app | ⬜ |
 | 12 | Sat 26 Sep | Urdu: translate labels, crop & disease names, treatments; RTL; language switch | ⬜ |
@@ -95,6 +95,10 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 - Wheat leaf-rust photos all had **black backgrounds**; the same source's healthy photos were included so the model couldn't use background as a shortcut.
 - **v2 experiment:** raising the fine-tuning learning rate 1e-5 → 1e-4 dropped rice accuracy 90.5% → ~67%; v1 kept.
 - Test accuracy (92.6%) is on images from the same datasets; the **field test set** gives the real-world number.
+- **Open question (20 Sep):** served through the Flask API, rice leaf blast was correct on only 9/20 dataset
+  images (confused with narrow brown spot, healthy, brown spot), below the 76% recall the Kaggle test reported.
+  Cotton bacterial blight was 12/12 and rice brown spot 9/12. Check the TFLite model over the whole test split
+  and compare its preprocessing with the training notebook's before Day 13.
 
 ## How to resume in a new chat
 
