@@ -31,8 +31,8 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 | 3 | Thu 17 Sep | Run backend locally + 3 tests ✅; push; **deploy backend to Render**; open `/api/health` from phone on mobile data | 🔄 |
 | 4 | Fri 18 Sep | App foundation: navigation, colours from mockups, API client (one place for the server URL), `en.json` / `ur.json` set up; Home screen (static) — **done early on 17 Sep** | ✅ |
 | 4b | Thu 17 Sep | Welcome (swipe) + Log in / Sign up screens; **Supabase Authentication** (email/password, reset link, stay logged in, guest) — tested on phone | ✅ |
-| 5 | Sat 19 Sep | Soil input screen (7 fields, units, validation) → calls `/api/recommend-crop` | ⬜ |
-| 6 | Sun 20 Sep | Crop result screen: top crops, confidence bars, out-of-range warnings, loading + error states | ⬜ |
+| 5 | Sat 19 Sep | Soil input screen (7 fields, units, validation) → calls `/api/recommend-crop` — built 20 Sep | 🔄 |
+| 6 | Sun 20 Sep | Crop result screen: top crops, confidence bars, out-of-range warnings, loading + error states — built, needs phone test | 🔄 |
 | 7 | Mon 21 Sep | **Buffer** / catch-up. Start collecting field test photos | ⬜ |
 
 ## Week 2 — Disease flow, treatments, Urdu
