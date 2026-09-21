@@ -17,6 +17,56 @@ const TONES = {
   unsure: { bg: "#9A6A16", icon: "help-circle", accent: "#F6D488" },
 };
 
+const TREATMENT_SECTIONS = [
+  { key: "organic", icon: "feather", tint: colors.primary },
+  { key: "chemical", icon: "droplet", tint: "#B4552F" },
+  { key: "prevention", icon: "shield", tint: "#9A6A16" },
+];
+
+// organic / chemical / preventive advice from backend/data/treatments.json
+function Treatment({ treatment }) {
+  const { t } = useLanguage();
+  return (
+    <View style={styles.treatmentWrap}>
+      <Text style={styles.sectionTitle}>{t("diagnosis.treatmentTitle")}</Text>
+
+      {treatment.symptoms ? (
+        <View style={styles.symptomCard}>
+          <View style={styles.treatmentHead}>
+            <Feather name="eye" size={16} color={colors.primaryDeep} />
+            <Text style={styles.treatmentHeadText}>{t("diagnosis.symptoms")}</Text>
+          </View>
+          <Text style={styles.symptomText}>{treatment.symptoms}</Text>
+        </View>
+      ) : null}
+
+      {TREATMENT_SECTIONS.map(({ key, icon, tint }) =>
+        treatment[key]?.length ? (
+          <View key={key} style={styles.card}>
+            <View style={styles.treatmentHead}>
+              <View style={[styles.treatmentIcon, { backgroundColor: `${tint}1A` }]}>
+                <Feather name={icon} size={15} color={tint} />
+              </View>
+              <Text style={[styles.treatmentHeadText, { color: tint }]}>{t(`diagnosis.${key}`)}</Text>
+            </View>
+            {treatment[key].map((line, index) => (
+              <View key={index} style={styles.bulletRow}>
+                <View style={[styles.bullet, { backgroundColor: tint }]} />
+                <Text style={styles.bulletText}>{line}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null
+      )}
+
+      <Text style={styles.disclaimer}>{t("diagnosis.disclaimer")}</Text>
+      {treatment.source?.name ? (
+        <Text style={styles.source}>{t("diagnosis.sourceLabel", { name: treatment.source.name })}</Text>
+      ) : null}
+    </View>
+  );
+}
+
 export default function DiseaseResultScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
@@ -147,15 +197,7 @@ export default function DiseaseResultScreen({ navigation, route }) {
               </>
             ) : null}
 
-            {data.status === "ok" && !isHealthy ? (
-              <View style={styles.treatmentCard}>
-                <View style={styles.treatmentHead}>
-                  <Feather name="clipboard" size={18} color={colors.primary} />
-                  <Text style={styles.treatmentTitle}>{t("diagnosis.treatmentTitle")}</Text>
-                </View>
-                <Text style={styles.treatmentText}>{t("diagnosis.treatmentSoon")}</Text>
-              </View>
-            ) : null}
+            {data.treatment ? <Treatment treatment={data.treatment} /> : null}
 
             <Button
               label={t("diagnosis.retake")}
@@ -225,7 +267,13 @@ const styles = StyleSheet.create({
   confidenceValue: { ...type.label, color: colors.textOnDark },
 
   sectionTitle: { ...type.h2, color: colors.text, marginTop: spacing.xxl, marginBottom: spacing.md },
-  card: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow.card },
+  card: {
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    marginBottom: spacing.md,
+    ...shadow.card,
+  },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md },
   rowDivider: { borderTopWidth: 1, borderTopColor: colors.border },
   rowName: { ...type.label, color: colors.text, width: 120 },
@@ -233,15 +281,22 @@ const styles = StyleSheet.create({
   rowFill: { height: "100%", borderRadius: 4, backgroundColor: colors.primary },
   rowValue: { ...type.label, color: colors.textMuted, width: 48, textAlign: "right" },
 
-  treatmentCard: {
-    marginTop: spacing.xl,
+  treatmentWrap: { marginTop: spacing.sm },
+  symptomCard: {
     padding: spacing.lg,
     borderRadius: radius.lg,
     backgroundColor: colors.primarySoft,
+    marginBottom: spacing.md,
   },
+  symptomText: { ...type.caption, fontSize: 14, lineHeight: 20, color: colors.primaryDeep, marginTop: 8 },
   treatmentHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  treatmentTitle: { ...type.title, color: colors.primaryDeep },
-  treatmentText: { ...type.caption, color: colors.primaryDeep, marginTop: 6 },
+  treatmentHeadText: { ...type.title, fontSize: 15, color: colors.primaryDeep },
+  treatmentIcon: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  bulletRow: { flexDirection: "row", gap: 10, marginTop: spacing.md },
+  bullet: { width: 6, height: 6, borderRadius: 3, marginTop: 8 },
+  bulletText: { ...type.caption, fontSize: 14, lineHeight: 21, color: colors.text, flex: 1 },
+  disclaimer: { ...type.caption, fontSize: 12, color: colors.textMuted, marginTop: spacing.lg },
+  source: { ...type.caption, fontSize: 11, color: colors.textMuted, marginTop: 4 },
 
   errorCard: {
     padding: spacing.xl,

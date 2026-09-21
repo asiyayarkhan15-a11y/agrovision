@@ -208,7 +208,12 @@
     "errorTitle": "Could not analyze the photo",
     "retry": "Try again",
     "treatmentTitle": "Treatment",
-    "treatmentSoon": "Organic, chemical and preventive advice is added in the next step.",
-    "model": "Model: {{version}}"
+    "model": "Model: {{version}}",
+    "symptoms": "What you are seeing",
+    "organic": "Without chemicals",
+    "chemical": "Chemical control",
+    "prevention": "Prevention",
+    "sourceLabel": "Source: {{name}}",
+    "disclaimer": "Always check with your local agriculture extension officer before spraying, and follow the product label."
   }
 }

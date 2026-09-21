@@ -21,6 +21,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import HTTPException
 
 MODELS = Path(__file__).resolve().parents[1] / "ml" / "models"
+DATA = Path(__file__).resolve().parent / "data"
 DISEASE_MODEL = "agrovision_v1"
 CROP_MODEL = "crop_recommender_v1"
 
@@ -42,6 +43,9 @@ interpreter = Interpreter(model_path=str(MODELS / f"{DISEASE_MODEL}.tflite"))
 interpreter.allocate_tensors()
 INPUT = interpreter.get_input_details()[0]
 OUTPUT = interpreter.get_output_details()[0]
+
+# organic / chemical / preventive advice per disease, with the source it was taken from
+TREATMENTS = json.loads((DATA / "treatments.json").read_text(encoding="utf-8"))
 
 crop_model = joblib.load(MODELS / f"{CROP_MODEL}.pkl")
 CROP_META = json.loads((MODELS / f"{CROP_MODEL}.json").read_text())
@@ -149,7 +153,8 @@ def detect_disease():
             "confidence": best["confidence"],
         },
         "top3": top3,
-        "treatment": None,   # treatment database arrives in Step 3
+        # only for a confident, unhealthy result: healthy leaves need no treatment
+        "treatment": TREATMENTS.get(best["label"]) if best["confidence"] >= CONFIDENCE_THRESHOLD else None,
         "model_version": DISEASE_MODEL,
     })
 

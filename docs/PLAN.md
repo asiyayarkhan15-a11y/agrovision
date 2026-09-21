@@ -41,8 +41,8 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 |---|---|---|---|
 | 8 | Tue 22 Sep | Disease screen: pick crop (wheat/rice/cotton) → camera or gallery → upload to `/api/detect-disease` — built 20 Sep | 🔄 |
 | 9 | Wed 23 Sep | Result screen for all 3 statuses: `ok`, `not_confident` (retake + top 3), `unclear_image` (retake) — built, needs phone test | 🔄 |
-| 10 | Thu 24 Sep | Treatment research: organic, chemical, prevention for the **11 diseases**, from agricultural extension sources — **no invented dosages** | ⬜ |
-| 11 | Fri 25 Sep | `backend/data/treatments.json` served in the API; Treatment screen in app | ⬜ |
+| 10 | Thu 24 Sep | Treatment research: organic, chemical, prevention for the **11 diseases**, from agricultural extension sources — **no invented dosages** — done 20 Sep (IRRI, AHDB, WSU, NMSU, NC State, CottonInfo, Plantwise Pakistan) | ✅ |
+| 11 | Fri 25 Sep | `backend/data/treatments.json` served in the API; Treatment screen in app — built 20 Sep, needs phone test | 🔄 |
 | 12 | Sat 26 Sep | Urdu: translate labels, crop & disease names, treatments; RTL; language switch | ⬜ |
 | 13 | Sun 27 Sep | Field test set (10–15 real photos per class) → evaluate → **real-world accuracy number** | ⬜ |
 | 14 | Mon 28 Sep | **Buffer.** Full end-to-end test on phone using mobile data | ⬜ |
