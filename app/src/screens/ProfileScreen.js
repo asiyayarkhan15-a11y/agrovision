@@ -1,17 +1,116 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
+import { checkHealth, clearSavedBaseUrl, getBaseUrl, setBaseUrl } from "../api/client";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
 import { useSession } from "../session";
-import { colors, radius, shadow, spacing, type } from "../theme";
+import { colors, fonts, radius, shadow, spacing, type } from "../theme";
 import appConfig from "../../app.json";
 
 const LANGUAGES = [
   { code: "en", label: "English" },
   { code: "ur", label: "اردو" },
 ];
+
+// the backend runs on the laptop; this row shows the address in use and can test or change it
+function ServerRow() {
+  const { t } = useLanguage();
+  const [url, setUrl] = useState(getBaseUrl());
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(url);
+  const [status, setStatus] = useState(null); // null | "testing" | "ok" | "fail"
+
+  const save = async () => {
+    setUrl(await setBaseUrl(draft));
+    setEditing(false);
+    setStatus(null);
+  };
+
+  const reset = async () => {
+    const detected = await clearSavedBaseUrl();
+    setUrl(detected);
+    setDraft(detected);
+    setEditing(false);
+    setStatus(null);
+  };
+
+  const test = async () => {
+    setStatus("testing");
+    try {
+      await checkHealth(8000);
+      setStatus("ok");
+    } catch {
+      setStatus("fail");
+    }
+  };
+
+  return (
+    <View style={styles.serverRow}>
+      <View style={styles.row}>
+        <View style={styles.rowIcon}>
+          <Feather name="server" size={18} color={colors.primary} />
+        </View>
+        <View style={styles.rowTextBlock}>
+          <Text style={styles.rowLabel}>{t("profile.server")}</Text>
+          <Text style={styles.rowSub} numberOfLines={1}>
+            {url}
+          </Text>
+        </View>
+        <Pressable onPress={() => setEditing((e) => !e)} hitSlop={8} accessibilityRole="button">
+          <Text style={styles.link}>{t("profile.serverEdit")}</Text>
+        </Pressable>
+      </View>
+
+      {editing ? (
+        <View style={styles.serverEdit}>
+          <TextInput
+            style={styles.serverInput}
+            value={draft}
+            onChangeText={setDraft}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            placeholder={t("profile.serverHint")}
+            placeholderTextColor="#A3AFA7"
+          />
+          <View style={styles.serverButtons}>
+            <Pressable onPress={save} style={styles.serverSave} accessibilityRole="button">
+              <Text style={styles.serverSaveText}>{t("profile.serverSave")}</Text>
+            </Pressable>
+            <Pressable onPress={reset} style={styles.serverGhost} accessibilityRole="button">
+              <Text style={styles.link}>{t("profile.serverReset")}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      <Pressable onPress={test} style={styles.testRow} accessibilityRole="button">
+        {status === "testing" ? <ActivityIndicator size="small" color={colors.primary} /> : null}
+        {status === "ok" ? <Feather name="check-circle" size={16} color={colors.primary} /> : null}
+        {status === "fail" ? <Feather name="alert-circle" size={16} color={colors.danger} /> : null}
+        {!status ? <Feather name="activity" size={16} color={colors.primary} /> : null}
+        <Text
+          style={[
+            styles.testText,
+            status === "fail" && { color: colors.danger },
+            status === "ok" && { color: colors.primary },
+          ]}
+        >
+          {status === "ok"
+            ? t("profile.serverOk")
+            : status === "fail"
+              ? t("profile.serverFail")
+              : status === "testing"
+                ? t("profile.serverTesting")
+                : t("profile.serverTest")}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -68,6 +167,10 @@ export default function ProfileScreen({ navigation }) {
             ))}
           </View>
         </View>
+
+        <View style={styles.separator} />
+
+        <ServerRow />
 
         <View style={styles.separator} />
 
@@ -140,6 +243,39 @@ const styles = StyleSheet.create({
   rowLabel: { ...type.title, color: colors.text, flex: 1 },
   rowSub: { ...type.caption, color: colors.textMuted },
   separator: { height: 1, backgroundColor: colors.border },
+
+  serverRow: { paddingBottom: spacing.md },
+  link: { ...type.label, color: colors.primary },
+  serverEdit: { gap: spacing.sm, paddingBottom: spacing.sm },
+  serverInput: {
+    height: 46,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1.2,
+    borderColor: colors.border,
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.text,
+  },
+  serverButtons: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  serverSave: {
+    paddingVertical: 8,
+    paddingHorizontal: 18,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+  },
+  serverSaveText: { ...type.label, color: colors.textOnDark },
+  serverGhost: { paddingVertical: 8, paddingHorizontal: 10 },
+  testRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+  },
+  testText: { ...type.caption, color: colors.primaryDeep, flex: 1 },
 
   segment: { flexDirection: "row", padding: 3, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted },
   segmentItem: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.pill },

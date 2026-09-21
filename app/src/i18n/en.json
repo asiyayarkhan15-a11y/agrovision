@@ -110,7 +110,17 @@
     "language": "Language",
     "about": "About AGROVision",
     "version": "Version {{version}}",
-    "logout": "Log out"
+    "logout": "Log out",
+    "server": "Server address",
+    "serverAuto": "Detected automatically",
+    "serverEdit": "Change",
+    "serverSave": "Save",
+    "serverReset": "Auto-detect",
+    "serverTest": "Test connection",
+    "serverOk": "Connected — models loaded",
+    "serverFail": "Could not reach the server. Check the backend is running and the phone is on the same Wi-Fi.",
+    "serverTesting": "Testing…",
+    "serverHint": "Example: http://192.168.1.5:5000"
   },
   "soil": {
     "title": "Crop recommendation",

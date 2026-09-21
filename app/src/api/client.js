@@ -1,10 +1,60 @@
 // The only place that knows the server address. See docs/API_CONTRACT.md for the endpoints.
 //
-// While testing locally: your laptop's Wi-Fi IP (run `ipconfig`), phone on the same Wi-Fi.
-// After the Render deploy: replace with https://<service-name>.onrender.com
-export const API_BASE_URL = "http://192.168.1.5:5000";
+// The backend runs on the laptop, so the address changes whenever the router hands out a new IP.
+// Order used: an address saved on the phone (Profile -> Server) > the machine serving the Expo bundle
+// > the fallback below. Set the fallback to a deployed URL if the backend ever moves online.
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
 
-// Render's free tier can take ~60 s to wake up, so allow a long timeout.
+const PORT = 5000;
+const FALLBACK_URL = "http://192.168.1.5:5000";
+const STORAGE_KEY = "agrovision.serverUrl";
+
+// while testing through Expo Go, the bundle comes from the laptop: reuse that host
+function expoHostUrl() {
+  const hostUri = Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost;
+  const host = hostUri?.split(":")[0];
+  return host ? `http://${host}:${PORT}` : null;
+}
+
+let baseUrl = expoHostUrl() ?? FALLBACK_URL;
+
+export function getBaseUrl() {
+  return baseUrl;
+}
+
+// called once at startup, so a saved address survives restarts
+export async function loadSavedBaseUrl() {
+  try {
+    const saved = await AsyncStorage.getItem(STORAGE_KEY);
+    if (saved) baseUrl = saved;
+  } catch {
+    // no stored value: keep the detected one
+  }
+  return baseUrl;
+}
+
+export async function setBaseUrl(url) {
+  baseUrl = url.trim().replace(/\/+$/, "");
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, baseUrl);
+  } catch {
+    // saving is a convenience; the address still works for this session
+  }
+  return baseUrl;
+}
+
+export async function clearSavedBaseUrl() {
+  baseUrl = expoHostUrl() ?? FALLBACK_URL;
+  try {
+    await AsyncStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // nothing saved
+  }
+  return baseUrl;
+}
+
+// a deployed free-tier server can take ~60 s to wake up, so allow a long timeout
 const TIMEOUT_MS = 70000;
 
 export class ApiError extends Error {
@@ -15,11 +65,11 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, options = {}) {
+async function request(path, options = {}, timeout = TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, { ...options, signal: controller.signal });
+    const response = await fetch(`${baseUrl}${path}`, { ...options, signal: controller.signal });
     const body = await response.json().catch(() => null);
     if (!response.ok) {
       const err = body?.error ?? {};
@@ -35,8 +85,8 @@ async function request(path, options = {}) {
   }
 }
 
-export function checkHealth() {
-  return request("/api/health");
+export function checkHealth(timeout) {
+  return request("/api/health", {}, timeout);
 }
 
 // soil: { N, P, K, temperature, humidity, ph, rainfall } as numbers

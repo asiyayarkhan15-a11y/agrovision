@@ -14,7 +14,7 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 | Disease detection (wheat, rice, cotton — 14 classes) | Yield prediction |
 | Crop recommendation (18 crops) | User profiles, scan history |
 | Treatment advice for detected diseases | GPS location |
-| Flask REST API, deployed online | Maize, potato, sugarcane disease detection |
+| Flask REST API on the laptop (phone connects over Wi-Fi) | Online deployment (Render) |
 | Mobile app screens connected to the API | Wheat & sugarcane in crop recommendation |
 | Urdu support (labels, crop & disease names) | IoT sensors, offline mode |
 | Supabase login: sign up, log in, password reset, stay logged in, guest | |
@@ -28,7 +28,7 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 |---|---|---|---|
 | 1 | Tue 15 Sep | Setup: Python 3.11, Git + private GitHub repo, Kaggle, Colab, Expo app scaffold | ✅ |
 | 2 | Wed 16 Sep | Datasets on Kaggle; data prep (375 duplicates removed, 5,228 images); disease model v1 **92.6%**; v2 experiment rejected; crop model **99.7%**; API contract; backend written | ✅ |
-| 3 | Thu 17 Sep | Run backend locally + 3 tests ✅; push; **deploy backend to Render**; open `/api/health` from phone on mobile data | 🔄 |
+| 3 | Thu 17 Sep | Run backend locally + 3 tests ✅; push. **Render deploy dropped 20 Sep — the backend runs on the laptop and the phone reaches it over Wi-Fi.** The app now auto-detects the laptop's address (Expo host) and Profile has a server address + connection test | ✅ |
 | 4 | Fri 18 Sep | App foundation: navigation, colours from mockups, API client (one place for the server URL), `en.json` / `ur.json` set up; Home screen (static) — **done early on 17 Sep** | ✅ |
 | 4b | Thu 17 Sep | Welcome (swipe) + Log in / Sign up screens; **Supabase Authentication** (email/password, reset link, stay logged in, guest) — tested on phone | ✅ |
 | 5 | Sat 19 Sep | Soil input screen (7 fields, units, validation) → calls `/api/recommend-crop` — built 20 Sep | 🔄 |
@@ -54,7 +54,7 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 | 15 | Tue 29 Sep | ⭐ Weather card on Home (OpenWeatherMap) — display & advice only, **never** a crop-model input | ⬜ |
 | 16 | Wed 30 Sep | General farming tips screen (irrigation, fertilizer, pest control) in EN + UR | ⬜ |
 | 17 | Thu 1 Oct | Polish screens to match the mockups (splash, "Analyzing..." screen) | ⬜ |
-| 18 | Fri 2 Oct | Robustness: no internet, server waking up (Render free tier sleeps), timeouts | ⬜ |
+| 18 | Fri 2 Oct | Robustness: no Wi-Fi, laptop IP changed, backend not started, timeouts | ⬜ |
 | 19 | Sat 3 Oct | ⭐ Model improvement only if ahead: more septoria images, or add maize/potato | ⬜ |
 | 20–21 | Sun 4 – Mon 5 Oct | **Buffer** | ⬜ |
 
@@ -78,6 +78,8 @@ Status: ✅ done · 🔄 in progress · ⬜ not started · ⭐ optional (only if
 1. **If a day slips, cut a feature — never the buffer.**
 2. **One change per training run**, and keep the last working model.
 3. **No new features after Day 22.**
+3b. **Demo setup:** laptop and phone on the same network (bring a hotspot). Start the backend BEFORE the
+   demo, then Profile → Test connection. Deploying online was dropped on 20 Sep.
 4. **Live weather is never fed into the crop model** — it expects seasonal averages.
 5. **Asiya commits and pushes to GitHub herself.**
 

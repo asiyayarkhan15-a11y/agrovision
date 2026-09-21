@@ -110,7 +110,17 @@
     "language": "زبان",
     "about": "AGROVision کے بارے میں",
     "version": "ورژن {{version}}",
-    "logout": "لاگ آؤٹ"
+    "logout": "لاگ آؤٹ",
+    "server": "سرور کا پتہ",
+    "serverAuto": "خودکار طور پر معلوم کیا گیا",
+    "serverEdit": "تبدیل کریں",
+    "serverSave": "محفوظ کریں",
+    "serverReset": "خودکار",
+    "serverTest": "کنکشن جانچیں",
+    "serverOk": "کنکشن کامیاب — ماڈل لوڈ ہو گئے",
+    "serverFail": "سرور تک رسائی نہیں۔ بیک اینڈ چل رہا ہے اور فون اسی وائی فائی پر ہے، یہ یقینی بنائیں۔",
+    "serverTesting": "جانچا جا رہا ہے…",
+    "serverHint": "مثال: http://192.168.1.5:5000"
   },
   "soil": {
     "title": "فصل کا مشورہ",
