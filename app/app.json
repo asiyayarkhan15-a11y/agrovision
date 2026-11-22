@@ -29,7 +29,8 @@
           "photosPermission": "AGROVision needs access to your photos so you can pick a leaf photo to diagnose.",
           "cameraPermission": "AGROVision needs the camera so you can photograph a leaf for diagnosis."
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }

@@ -5,7 +5,7 @@ data/
 *.keras
 *.tflite
 # ...except the production model: the backend deploys from GitHub
-!ml/models/agrovision_v1.tflite
+!ml/models/agrovision_v3.tflite
 *.pkl
 # ...except the production crop model
 !ml/models/crop_recommender_v1.pkl
