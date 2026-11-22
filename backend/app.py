@@ -22,7 +22,7 @@ from werkzeug.exceptions import HTTPException
 
 MODELS = Path(__file__).resolve().parents[1] / "ml" / "models"
 DATA = Path(__file__).resolve().parent / "data"
-DISEASE_MODEL = "agrovision_v1"
+DISEASE_MODEL = "agrovision_v3"
 CROP_MODEL = "crop_recommender_v1"
 
 IMG_SIZE = 224

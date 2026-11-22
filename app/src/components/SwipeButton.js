@@ -42,7 +42,9 @@ export default function SwipeButton({ label, onComplete }) {
 
   const max = Math.max(1, maxRef.current);
   const labelOpacity = x.interpolate({ inputRange: [0, max * 0.6], outputRange: [1, 0], extrapolate: "clamp" });
-  const fillWidth = x.interpolate({ inputRange: [0, max], outputRange: [KNOB, max + KNOB], extrapolate: "clamp" });
+  // the fill is a fixed-width bar slid in from the left; the track clips it.
+  // moving it with translateX keeps the whole animation on the native driver (width cannot be animated natively)
+  const fillShift = Animated.subtract(x, max);
 
   return (
     <View
@@ -54,7 +56,9 @@ export default function SwipeButton({ label, onComplete }) {
       accessibilityActions={[{ name: "activate" }]}
       onAccessibilityAction={() => onComplete?.()}
     >
-      <Animated.View style={[styles.fill, { width: fillWidth }]} />
+      <Animated.View
+        style={[styles.fill, { width: max + KNOB, transform: [{ translateX: fillShift }] }]}
+      />
       <Animated.View style={[styles.labelRow, { opacity: labelOpacity }]} pointerEvents="none">
         <Text style={styles.label}>{label}</Text>
         <Feather name="chevrons-right" size={20} color={colors.textOnDarkMuted} style={styles.chevrons} />

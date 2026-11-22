@@ -5,9 +5,10 @@
 // > the fallback below. Set the fallback to a deployed URL if the backend ever moves online.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
+import * as LegacyFileSystem from "expo-file-system/legacy";
 
 const PORT = 5000;
-const FALLBACK_URL = "http://192.168.1.5:5000";
+const FALLBACK_URL = "http://192.168.1.8:5000";
 const STORAGE_KEY = "agrovision.serverUrl";
 
 // while testing through Expo Go, the bundle comes from the laptop: reuse that host
@@ -54,7 +55,7 @@ export async function clearSavedBaseUrl() {
   return baseUrl;
 }
 
-// a deployed free-tier server can take ~60 s to wake up, so allow a long timeout
+// a slow laptop reply or a sleeping server: allow a long timeout
 const TIMEOUT_MS = 70000;
 
 export class ApiError extends Error {
@@ -65,16 +66,18 @@ export class ApiError extends Error {
   }
 }
 
+function failFromBody(status, body) {
+  const err = body?.error ?? {};
+  return new ApiError(err.code ?? "server_error", err.message ?? "Something went wrong", err.fields);
+}
+
 async function request(path, options = {}, timeout = TIMEOUT_MS) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
   try {
     const response = await fetch(`${baseUrl}${path}`, { ...options, signal: controller.signal });
     const body = await response.json().catch(() => null);
-    if (!response.ok) {
-      const err = body?.error ?? {};
-      throw new ApiError(err.code ?? "server_error", err.message ?? "Something went wrong", err.fields);
-    }
+    if (!response.ok) throw failFromBody(response.status, body);
     return body;
   } catch (e) {
     if (e instanceof ApiError) throw e;
@@ -99,9 +102,36 @@ export function recommendCrop(soil) {
 }
 
 // photoUri: local file URI from the camera or gallery; crop: "wheat" | "rice" | "cotton"
-export function detectDisease(photoUri, crop) {
-  const form = new FormData();
-  form.append("image", { uri: photoUri, name: "leaf.jpg", type: "image/jpeg" });
-  if (crop) form.append("crop", crop);
-  return request("/api/detect-disease", { method: "POST", body: form });
+//
+// Uploaded with expo-file-system rather than fetch + FormData: on iOS the FormData file upload
+// never leaves the phone. While debugging, the real error text is shown instead of a friendly message.
+export async function detectDisease(photoUri, crop) {
+  const url = `${baseUrl}/api/detect-disease`;
+  console.log("[detect] uploading", photoUri, "to", url, "crop:", crop);
+
+  let result;
+  try {
+    result = await LegacyFileSystem.uploadAsync(url, photoUri, {
+      httpMethod: "POST",
+      uploadType: LegacyFileSystem.FileSystemUploadType.MULTIPART,
+      fieldName: "image",
+      mimeType: "image/jpeg",
+      parameters: crop ? { crop } : undefined,
+    });
+    console.log("[detect] status", result.status, "body", String(result.body).slice(0, 300));
+  } catch (e) {
+    console.log("[detect] FAILED", e?.name, e?.message, e);
+    throw new ApiError("network_error", `${e?.name ?? "Error"}: ${e?.message ?? String(e)}`);
+  }
+
+  let body = null;
+  try {
+    body = JSON.parse(result.body);
+  } catch {
+    // keep body null and fall through to the checks below
+  }
+
+  if (result.status < 200 || result.status >= 300) throw failFromBody(result.status, body);
+  if (!body) throw new ApiError("server_error", "The server sent an unreadable response");
+  return body;
 }
