@@ -5,13 +5,13 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { View } from "react-native";
 import TabBar from "./components/TabBar";
 import AuthScreen from "./screens/AuthScreen";
-import ComingSoonScreen from "./screens/ComingSoonScreen";
 import CropResultScreen from "./screens/CropResultScreen";
 import DiseaseResultScreen from "./screens/DiseaseResultScreen";
 import HomeScreen from "./screens/HomeScreen";
 import ScanScreen from "./screens/ScanScreen";
 import SoilInputScreen from "./screens/SoilInputScreen";
 import ProfileScreen from "./screens/ProfileScreen";
+import TipsScreen from "./screens/TipsScreen";
 import WelcomeScreen from "./screens/WelcomeScreen";
 import { useSession } from "./session";
 import { colors } from "./theme";
@@ -50,7 +50,7 @@ function MainTabs() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Crops" component={CropsStack} />
       <Tab.Screen name="Scan" component={ScanStack} />
-      <Tab.Screen name="Tips" component={ComingSoonScreen} />
+      <Tab.Screen name="Tips" component={TipsScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

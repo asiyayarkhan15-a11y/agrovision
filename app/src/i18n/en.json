@@ -214,6 +214,32 @@
     "chemical": "Chemical control",
     "prevention": "Prevention",
     "sourceLabel": "Source: {{name}}",
-    "disclaimer": "Always check with your local agriculture extension officer before spraying, and follow the product label."
+    "disclaimer": "Always check with your local agriculture extension officer before spraying, and follow the product label.",
+    "keyStep": "Most important step",
+    "organicShort": "Natural",
+    "chemicalShort": "Spray",
+    "preventionShort": "Prevent",
+    "checkLeaf": "Check your leaf",
+    "healthyTipsTitle": "Keep your crop healthy",
+    "healthyTips": [
+      "Walk your field every week and look at the lower leaves, especially after rain or cool, damp weather.",
+      "Use certified, clean seed of a resistant variety at the next sowing.",
+      "Use balanced fertiliser and avoid too much nitrogen, which makes leaf diseases worse.",
+      "Keep the field free of weeds and plough in or remove crop debris after harvest."
+    ]
+  },
+  "tips": {
+    "overline": "Field guide",
+    "title": "Farming tips",
+    "count": "{{count}} tips",
+    "sections": {
+      "sowing": "Sowing and seed",
+      "irrigation": "Irrigation",
+      "fertilizer": "Fertilizer",
+      "heat": "Heat and drought",
+      "pests": "Pests and diseases"
+    },
+    "note": "This is general advice. Your local agriculture extension officer can tell you what suits your own field.",
+    "sources": "Sources"
   }
 }
