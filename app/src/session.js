@@ -25,7 +25,7 @@ function check({ error }) {
   if (error) throw error;
 }
 
-// Supabase error code -> key in en.json / ur.json
+// Supabase error code -> key in en.json
 export function authErrorKey(error) {
   switch (error?.code) {
     case "invalid_credentials":

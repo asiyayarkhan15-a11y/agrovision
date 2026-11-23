@@ -20,7 +20,15 @@ import { useLanguage } from "../i18n";
 import { authErrorKey, useSession } from "../session";
 import { colors, radius, shadow, spacing, type } from "../theme";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// name@domain.tld: the name starts and ends with a letter or digit, each domain part is letters, digits or
+// inner hyphens, and the ending (com, pk, ...) is at least 2 letters
+const EMAIL =
+  /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
+
+const isValidEmail = (email) => email.length <= 254 && !email.includes("..") && EMAIL.test(email);
+
+// signup only: at least 8 characters with a letter and a digit (login accepts older 6-character passwords)
+const isStrongPassword = (password) => password.length >= 8 && /[A-Za-z]/.test(password) && /\d/.test(password);
 
 function ModeSwitch({ mode, onChange, labels }) {
   const [width, setWidth] = useState(0);
@@ -89,8 +97,9 @@ export default function AuthScreen({ navigation }) {
   const validate = () => {
     const next = {};
     if (isSignup && form.name.trim().length < 2) next.name = t("auth.errorName");
-    if (!EMAIL.test(form.email.trim())) next.email = t("auth.errorEmail");
-    if (form.password.length < 6) next.password = t("auth.errorPassword");
+    if (!isValidEmail(form.email.trim())) next.email = t("auth.errorEmail");
+    if (isSignup && !isStrongPassword(form.password)) next.password = t("auth.errorPassword");
+    if (!isSignup && !form.password) next.password = t("auth.errorPasswordRequired");
     if (isSignup && form.confirm !== form.password) next.confirm = t("auth.errorConfirm");
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -122,7 +131,7 @@ export default function AuthScreen({ navigation }) {
 
   const forgotPassword = async () => {
     const email = form.email.trim();
-    if (!EMAIL.test(email)) {
+    if (!isValidEmail(email)) {
       setErrors({ email: t("auth.errorEmail") });
       emailRef.current?.focus();
       return;
@@ -211,7 +220,7 @@ export default function AuthScreen({ navigation }) {
               ref={passwordRef}
               label={t("auth.password")}
               icon="lock"
-              placeholder={t("auth.passwordPlaceholder")}
+              placeholder={t(isSignup ? "auth.passwordPlaceholder" : "auth.passwordLoginPlaceholder")}
               value={form.password}
               onChangeText={update("password")}
               error={errors.password}

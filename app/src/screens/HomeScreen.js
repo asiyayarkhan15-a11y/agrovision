@@ -42,13 +42,13 @@ function ActionRow({ icon, iconSet = "feather", title, subtitle, onPress, divide
 
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const { user } = useSession();
 
   const now = new Date();
   const name = user?.name ? user.name.split(" ")[0] : t("home.guestName");
   const initial = (user?.name || user?.email || "F").charAt(0).toUpperCase();
-  const date = now.toLocaleDateString(language === "ur" ? "ur-PK" : "en-GB", {
+  const date = now.toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",

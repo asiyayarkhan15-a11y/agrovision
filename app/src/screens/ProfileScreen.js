@@ -10,11 +10,6 @@ import { useSession } from "../session";
 import { colors, fonts, radius, shadow, spacing, type } from "../theme";
 import appConfig from "../../app.json";
 
-const LANGUAGES = [
-  { code: "en", label: "English" },
-  { code: "ur", label: "اردو" },
-];
-
 // the backend runs on the laptop; this row shows the address in use and can test or change it
 function ServerRow() {
   const { t } = useLanguage();
@@ -114,7 +109,7 @@ function ServerRow() {
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { t, language, setLanguage } = useLanguage();
+  const { t } = useLanguage();
   const session = useSession();
   const user = session.user;
 
@@ -148,28 +143,6 @@ export default function ProfileScreen({ navigation }) {
       </View>
 
       <View style={styles.group}>
-        <View style={styles.row}>
-          <View style={styles.rowIcon}>
-            <Feather name="globe" size={18} color={colors.primary} />
-          </View>
-          <Text style={styles.rowLabel}>{t("profile.language")}</Text>
-          <View style={styles.segment}>
-            {LANGUAGES.map((l) => (
-              <Pressable
-                key={l.code}
-                onPress={() => setLanguage(l.code)}
-                style={[styles.segmentItem, language === l.code && styles.segmentActive]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: language === l.code }}
-              >
-                <Text style={[styles.segmentText, language === l.code && styles.segmentTextActive]}>{l.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.separator} />
-
         <ServerRow />
 
         <View style={styles.separator} />
@@ -276,12 +249,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   testText: { ...type.caption, color: colors.primaryDeep, flex: 1 },
-
-  segment: { flexDirection: "row", padding: 3, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted },
-  segmentItem: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.pill },
-  segmentActive: { backgroundColor: colors.primary },
-  segmentText: { ...type.label, fontSize: 13, color: colors.textMuted },
-  segmentTextActive: { color: colors.textOnDark },
 
   logout: {
     flexDirection: "row",
