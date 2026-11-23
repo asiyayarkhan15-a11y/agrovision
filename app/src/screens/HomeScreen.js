@@ -48,10 +48,11 @@ export default function HomeScreen({ navigation }) {
   const now = new Date();
   const name = user?.name ? user.name.split(" ")[0] : t("home.guestName");
   const initial = (user?.name || user?.email || "F").charAt(0).toUpperCase();
+  // short form ("Tue, 24 Nov") so the name beside it has room
   const date = now.toLocaleDateString("en-GB", {
-    weekday: "long",
+    weekday: "short",
     day: "numeric",
-    month: "long",
+    month: "short",
   });
 
   return (
@@ -69,23 +70,27 @@ export default function HomeScreen({ navigation }) {
         >
           <View style={styles.headerRow}>
             <View style={styles.headerText}>
-              <Text style={styles.greeting}>{t(greetingKey(now.getHours()))},</Text>
-              <Text style={styles.name} numberOfLines={1}>
+              <Text style={styles.greeting} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                {t(greetingKey(now.getHours()))},
+              </Text>
+              <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                 {name}
               </Text>
+            </View>
+            <View style={styles.headerSide}>
               <View style={styles.dateRow}>
-                <Feather name="calendar" size={13} color={colors.textOnDarkMuted} />
+                <Feather name="calendar" size={17} color={colors.textOnDark} />
                 <Text style={styles.date}>{date}</Text>
               </View>
+              <Pressable
+                onPress={() => navigation.navigate("Profile")}
+                style={styles.avatar}
+                accessibilityRole="button"
+                accessibilityLabel={t("tabs.profile")}
+              >
+                <Text style={styles.avatarText}>{initial}</Text>
+              </Pressable>
             </View>
-            <Pressable
-              onPress={() => navigation.navigate("Profile")}
-              style={styles.avatar}
-              accessibilityRole="button"
-              accessibilityLabel={t("tabs.profile")}
-            >
-              <Text style={styles.avatarText}>{initial}</Text>
-            </Pressable>
           </View>
         </LinearGradient>
 
@@ -189,12 +194,13 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.9 },
 
   header: { paddingHorizontal: spacing.xl, paddingBottom: 88 },
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.lg },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.lg },
   headerText: { flex: 1 },
-  greeting: { ...type.caption, fontSize: 14, color: colors.textOnDarkMuted },
-  name: { ...type.h1, color: colors.textOnDark, marginTop: 2 },
-  dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
-  date: { ...type.caption, fontSize: 12, color: colors.textOnDarkMuted },
+  greeting: { ...type.h2, fontSize: 23, lineHeight: 29, fontFamily: type.label.fontFamily, color: colors.textOnDark },
+  name: { ...type.h1, fontSize: 28, lineHeight: 34, color: colors.textOnDark, marginTop: 2 },
+  headerSide: { alignItems: "flex-end", gap: spacing.md },
+  dateRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  date: { ...type.title, fontSize: 17, lineHeight: 22, color: colors.textOnDark },
   avatar: {
     width: 42,
     height: 42,
@@ -219,7 +225,7 @@ const styles = StyleSheet.create({
     ...shadow.floating,
   },
   heroImage: { borderRadius: radius.lg },
-  heroEyebrow: { ...type.overline, color: colors.accent },
+  heroEyebrow: { ...type.overline, color: colors.textOnDark },
   heroTitle: { ...type.h2, fontSize: 20, lineHeight: 26, color: colors.textOnDark, marginTop: 6, maxWidth: 230 },
   heroText: { ...type.caption, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 230 },
   heroButton: {
@@ -235,7 +241,7 @@ const styles = StyleSheet.create({
   },
   heroButtonText: { ...type.label, color: colors.primary },
 
-  sectionTitle: { ...type.overline, color: colors.textMuted, textTransform: "uppercase", marginTop: spacing.xxl, marginBottom: spacing.md },
+  sectionTitle: { ...type.h2, fontSize: 20, lineHeight: 26, color: colors.text, marginTop: spacing.xxl, marginBottom: spacing.md },
 
   actions: { borderRadius: radius.lg, backgroundColor: colors.surface, overflow: "hidden", ...shadow.card },
   action: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.lg },

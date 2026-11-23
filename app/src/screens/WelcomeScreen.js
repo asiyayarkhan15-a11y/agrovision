@@ -15,8 +15,8 @@ export default function WelcomeScreen({ navigation }) {
     <ImageBackground source={require("../../assets/images/welcome.jpg")} style={styles.fill} resizeMode="cover">
       <StatusBar style="light" />
       <LinearGradient
-        colors={["rgba(6,28,17,0.55)", "rgba(6,28,17,0)", "rgba(6,28,17,0.35)", colors.overlay]}
-        locations={[0, 0.28, 0.55, 0.9]}
+        colors={["rgba(6,28,17,0.55)", "rgba(6,28,17,0.45)", "rgba(6,28,17,0.6)", colors.overlay]}
+        locations={[0, 0.4, 0.65, 1]}
         style={StyleSheet.absoluteFill}
       />
 
@@ -28,20 +28,17 @@ export default function WelcomeScreen({ navigation }) {
           <Text style={styles.brand}>{t("welcome.brand")}</Text>
         </View>
 
-        <View>
+        <View style={styles.center}>
           <View style={styles.eyebrow}>
             <View style={styles.eyebrowDot} />
             <Text style={styles.eyebrowText}>{t("welcome.eyebrow")}</Text>
           </View>
           <Text style={styles.titleLine}>{t("welcome.titleLine")}</Text>
-          <Text style={styles.title}>
-            {t("welcome.titleStart")}
-            <Text style={styles.titleAccent}>{t("welcome.titleEnd")}</Text>
-          </Text>
+          <Text style={styles.title}>{t("welcome.brand")}</Text>
           <Text style={styles.subtitle}>{t("welcome.subtitle")}</Text>
-
-          <SwipeButton label={t("welcome.swipe")} onComplete={() => navigation.navigate("Auth")} />
         </View>
+
+        <SwipeButton label={t("welcome.swipe")} onComplete={() => navigation.navigate("Auth")} />
       </View>
     </ImageBackground>
   );
@@ -49,7 +46,9 @@ export default function WelcomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.primaryDeep },
-  content: { flex: 1, paddingHorizontal: spacing.xl, justifyContent: "space-between" },
+  content: { flex: 1, paddingHorizontal: spacing.xl },
+  // fills the space between the brand and the swipe button, so the title sits in the middle of the screen
+  center: { flex: 1, justifyContent: "center" },
 
   brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   logo: {
@@ -76,16 +75,14 @@ const styles = StyleSheet.create({
   eyebrowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
   eyebrowText: { ...type.overline, color: colors.textOnDark },
   // both title lines use the same bold font; only the size differs
-  titleLine: { ...type.display, fontSize: 28, lineHeight: 34, color: colors.textOnDark, textAlign: "center" },
-  title: { ...type.display, fontSize: 42, lineHeight: 48, color: colors.textOnDark, textAlign: "center" },
-  titleAccent: { color: colors.accent },
+  titleLine: { ...type.display, fontSize: 38, lineHeight: 44, color: colors.textOnDark, textAlign: "center" },
+  title: { ...type.display, fontSize: 48, lineHeight: 56, color: colors.textOnDark, textAlign: "center" },
   subtitle: {
     ...type.body,
-    color: colors.textOnDarkMuted,
+    color: "rgba(255,255,255,0.92)",
     textAlign: "center",
     alignSelf: "center",
     marginTop: spacing.md,
-    marginBottom: spacing.xxl,
     maxWidth: 340,
   },
 });

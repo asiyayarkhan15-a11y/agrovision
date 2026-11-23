@@ -5,6 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
+import BackButton from "../components/BackButton";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import TIPS from "../data/tips.json";
 import { useLanguage } from "../i18n";
@@ -92,6 +93,7 @@ export default function TipsScreen() {
             style={StyleSheet.absoluteFill}
           />
           <View style={{ paddingTop: insets.top + spacing.lg }}>
+            <BackButton to="Home" style={styles.back} />
             <Text style={styles.overline}>{t("tips.overline")}</Text>
             <Text style={styles.title}>{t("tips.title")}</Text>
           </View>
@@ -170,6 +172,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: colors.primaryDeep,
   },
+  back: { marginBottom: spacing.lg },
   overline: { ...type.overline, color: colors.accent, textTransform: "uppercase" },
   title: { ...type.h1, color: colors.textOnDark, marginTop: 4 },
   heroCrop: { ...type.h2, fontSize: 24, lineHeight: 30, color: colors.textOnDark },
@@ -197,9 +200,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     ...shadow.floating,
   },
-  switch: { flex: 1, paddingVertical: 11, borderRadius: radius.pill, alignItems: "center" },
+  switch: { flex: 1, paddingVertical: 13, borderRadius: radius.pill, alignItems: "center" },
   switchSelected: { backgroundColor: colors.primary },
-  switchText: { ...type.label, color: colors.textMuted },
+  switchText: { ...type.title, fontSize: 17, lineHeight: 22, color: colors.textMuted },
   switchTextSelected: { color: colors.textOnDark },
 
   card: {

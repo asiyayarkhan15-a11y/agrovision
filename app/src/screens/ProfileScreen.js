@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { checkHealth, clearSavedBaseUrl, getBaseUrl, setBaseUrl } from "../api/client";
+import BackButton from "../components/BackButton";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
 import { useSession } from "../session";
@@ -128,6 +129,7 @@ export default function ProfileScreen({ navigation }) {
       showsVerticalScrollIndicator={false}
     >
       <StatusBar style="dark" />
+      <BackButton to="Home" dark style={styles.back} />
       <Text style={styles.heading}>{t("profile.title")}</Text>
 
       <View style={styles.userCard}>
@@ -172,6 +174,7 @@ export default function ProfileScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl },
+  back: { marginBottom: spacing.lg },
   heading: { ...type.h1, color: colors.text },
 
   userCard: {

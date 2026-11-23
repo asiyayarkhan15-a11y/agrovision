@@ -3,8 +3,6 @@
     "brand": "AGROVision",
     "eyebrow": "AI-POWERED FARMING",
     "titleLine": "Welcome to",
-    "titleStart": "AGRO",
-    "titleEnd": "Vision",
     "subtitle": "Diagnose crop diseases from a single leaf photo and find the right crop for your soil.",
     "swipe": "Swipe to get started"
   },
@@ -12,7 +10,7 @@
     "loginTitle": "Welcome back",
     "loginSubtitle": "Log in to keep your fields healthy.",
     "signupTitle": "Create account",
-    "signupSubtitle": "Join AGROVision in under a minute.",
+    "signupSubtitle": "Disease checks and crop advice in one app.",
     "tabLogin": "Log in",
     "tabSignup": "Sign up",
     "name": "Full name",

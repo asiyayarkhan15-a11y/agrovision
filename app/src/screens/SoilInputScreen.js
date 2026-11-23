@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import Button from "../components/Button";
+import BackButton from "../components/BackButton";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
 import { colors, fonts, radius, shadow, spacing, type } from "../theme";
@@ -122,6 +123,7 @@ export default function SoilInputScreen({ navigation }) {
           end={{ x: 1, y: 1 }}
           style={[styles.header, { paddingTop: insets.top + spacing.lg }]}
         >
+          <BackButton to="Home" style={styles.back} />
           <Text style={styles.title}>{t("soil.title")}</Text>
           <Text style={styles.subtitle}>{t("soil.subtitle")}</Text>
         </LinearGradient>
@@ -161,6 +163,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
 
   header: { paddingHorizontal: spacing.xl, paddingBottom: 52 },
+  back: { marginBottom: spacing.lg },
   title: { ...type.h1, color: colors.textOnDark },
   subtitle: { ...type.body, fontSize: 14, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 320 },
 

@@ -179,7 +179,9 @@ export default function AuthScreen({ navigation }) {
             </Pressable>
             <View>
               <Text style={styles.heroTitle}>{t(isSignup ? "auth.signupTitle" : "auth.loginTitle")}</Text>
-              <Text style={styles.heroSubtitle}>{t(isSignup ? "auth.signupSubtitle" : "auth.loginSubtitle")}</Text>
+              <Text style={styles.heroSubtitle} numberOfLines={1} adjustsFontSizeToFit>
+                {t(isSignup ? "auth.signupSubtitle" : "auth.loginSubtitle")}
+              </Text>
             </View>
           </View>
         </ImageBackground>
@@ -304,8 +306,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  heroTitle: { ...type.h1, fontSize: 28, lineHeight: 34, color: colors.textOnDark },
-  heroSubtitle: { ...type.body, color: colors.textOnDarkMuted, marginTop: 4 },
+  heroTitle: { ...type.display, fontSize: 36, lineHeight: 42, color: colors.textOnDark },
+  heroSubtitle: { ...type.body, fontSize: 16, lineHeight: 22, color: "rgba(255,255,255,0.92)", marginTop: 6 },
 
   sheet: {
     flex: 1,

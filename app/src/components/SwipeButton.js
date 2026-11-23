@@ -61,7 +61,7 @@ export default function SwipeButton({ label, onComplete }) {
       />
       <Animated.View style={[styles.labelRow, { opacity: labelOpacity }]} pointerEvents="none">
         <Text style={styles.label}>{label}</Text>
-        <Feather name="chevrons-right" size={20} color={colors.textOnDarkMuted} style={styles.chevrons} />
+        <Feather name="chevrons-right" size={22} color={colors.textOnDark} style={styles.chevrons} />
       </Animated.View>
       <Animated.View style={[styles.knob, { transform: [{ translateX: x }] }]} {...pan.panHandlers}>
         <Feather name="arrow-right" size={24} color={colors.primaryDeep} />
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingLeft: KNOB,
   },
-  label: { ...type.title, color: colors.textOnDark },
+  label: { ...type.title, fontSize: 18, lineHeight: 24, color: colors.textOnDark },
   chevrons: { position: "absolute", right: 22 },
   knob: {
     position: "absolute",

@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import Button from "../components/Button";
+import BackButton from "../components/BackButton";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
 import { colors, radius, shadow, spacing, type } from "../theme";
@@ -52,6 +53,7 @@ export default function ScanScreen({ navigation }) {
           end={{ x: 1, y: 1 }}
           style={[styles.header, { paddingTop: insets.top + spacing.lg }]}
         >
+          <BackButton to="Home" style={styles.back} />
           <Text style={styles.title}>{t("scan.title")}</Text>
           <Text style={styles.subtitle}>{t("scan.subtitle")}</Text>
         </LinearGradient>
@@ -157,6 +159,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
   pressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
 
+  back: { marginBottom: spacing.lg },
   header: {
     paddingHorizontal: spacing.xl,
     paddingBottom: 46,
