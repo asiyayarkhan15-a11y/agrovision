@@ -1,5 +1,7 @@
 # datasets & models (never commit)
 data/
+# ...except the treatment database the backend serves
+!backend/data/
 *.zip
 *.h5
 *.keras
