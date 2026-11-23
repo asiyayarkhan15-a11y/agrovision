@@ -129,7 +129,7 @@ export default function ProfileScreen({ navigation }) {
   return (
     <ScrollView
       style={styles.fill}
-      contentContainerStyle={{ paddingTop: insets.top + spacing.lg, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+      contentContainerStyle={{ paddingTop: insets.top + spacing.lg, paddingBottom: TAB_BAR_SPACE }}
       showsVerticalScrollIndicator={false}
     >
       <StatusBar style="dark" />
@@ -211,14 +211,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   avatar: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.accent,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.16)",
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { ...type.h1, color: colors.primaryDeep },
+  avatarText: { ...type.h2, color: colors.textOnDark },
   userText: { flex: 1 },
   userName: { ...type.h2, color: colors.textOnDark },
   userSub: { ...type.caption, color: colors.textOnDarkMuted, marginTop: 2 },
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   rowIcon: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   rowTextBlock: { flex: 1 },
   rowLabel: { ...type.title, color: colors.text, flex: 1 },
   rowSub: { ...type.caption, color: colors.textMuted },
-  separator: { height: 1, backgroundColor: colors.border },
+  separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
 
   serverRow: { paddingBottom: spacing.md },
   link: { ...type.label, color: colors.primary },
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   serverSave: {
     paddingVertical: 8,
     paddingHorizontal: 18,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     backgroundColor: colors.primary,
   },
   serverSaveText: { ...type.label, color: colors.textOnDark },
@@ -288,9 +288,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    height: 56,
+    height: 52,
     marginTop: spacing.xl,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: "#F1D5D2",
     backgroundColor: "#FDF4F3",

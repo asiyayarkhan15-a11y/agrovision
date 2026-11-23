@@ -44,7 +44,7 @@ function KeyStep({ text }) {
     <View style={styles.keyCard}>
       <View style={styles.cardHead}>
         <View style={styles.keyIcon}>
-          <Feather name="zap" size={16} color={colors.primaryDeep} />
+          <Feather name="zap" size={16} color={colors.primary} />
         </View>
         <Text style={styles.keyLabel}>{t("diagnosis.keyStep")}</Text>
       </View>
@@ -123,7 +123,7 @@ function HealthyTips() {
     <View style={styles.healthyCard}>
       <View style={styles.cardHead}>
         <View style={styles.keyIcon}>
-          <Feather name="sun" size={16} color={colors.primaryDeep} />
+          <Feather name="sun" size={16} color={colors.primary} />
         </View>
         <Text style={styles.healthyTitle}>{t("diagnosis.healthyTipsTitle")}</Text>
       </View>
@@ -181,7 +181,7 @@ export default function DiseaseResultScreen({ navigation, route }) {
     <View style={styles.fill}>
       <StatusBar style="light" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.photoWrap}>
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
 
   resultCard: { padding: spacing.xl, borderRadius: radius.lg, ...shadow.floating },
   resultIcon: { width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center" },
-  resultTitle: { ...type.h1, fontSize: 26, lineHeight: 32, color: colors.textOnDark, marginTop: spacing.lg },
+  resultTitle: { ...type.h1, color: colors.textOnDark, marginTop: spacing.lg },
   resultText: { ...type.body, color: colors.textOnDarkMuted, marginTop: 6 },
   confidenceRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.lg },
   confidenceTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.25)", overflow: "hidden" },
@@ -369,24 +369,26 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    backgroundColor: colors.accent,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
+    backgroundColor: colors.surface,
     ...shadow.card,
   },
   keyIcon: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "rgba(8,57,31,0.12)",
+    backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
-  keyLabel: { ...type.overline, color: colors.primaryDeep, textTransform: "uppercase" },
-  keyText: { ...type.title, lineHeight: 23, color: colors.primaryDeep, marginTop: spacing.md },
+  keyLabel: { ...type.overline, color: colors.primary, textTransform: "uppercase" },
+  keyText: { ...type.body, fontFamily: type.title.fontFamily, color: colors.text, marginTop: spacing.md },
 
-  healthyCard: { marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.primarySoft },
-  healthyTitle: { ...type.title, fontSize: 15, color: colors.primaryDeep },
+  healthyCard: { marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow.card },
+  healthyTitle: { ...type.title, color: colors.text },
   tipIcon: { marginTop: 2 },
-  tipText: { color: colors.primaryDeep },
+  tipText: { color: colors.text },
 
   sectionTitle: { ...type.h2, color: colors.text, marginTop: spacing.xxl, marginBottom: spacing.md },
   card: {

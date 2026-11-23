@@ -41,8 +41,8 @@ export default function Button({ label, onPress, variant = "primary", icon, load
 
 const styles = StyleSheet.create({
   base: {
-    height: 56,
-    borderRadius: radius.pill,
+    height: 52,
+    borderRadius: radius.md,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",

@@ -1,12 +1,12 @@
-// Floating bottom bar with a raised Scan button in the middle.
+// Bottom bar docked to the screen edge, with Scan as the highlighted middle action.
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLanguage } from "../i18n";
-import { colors, radius, shadow, type } from "../theme";
+import { colors, radius, type } from "../theme";
 
-// how much bottom padding a scrolling screen needs so its content is not hidden behind the bar
-export const TAB_BAR_SPACE = 110;
+// extra bottom padding a scrolling screen adds so its last item does not sit flush against the bar
+export const TAB_BAR_SPACE = 32;
 
 const ICONS = {
   Home: { set: Feather, name: "home" },
@@ -20,36 +20,17 @@ export default function TabBar({ state, navigation }) {
   const { t } = useLanguage();
 
   return (
-    <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]} pointerEvents="box-none">
-      <View style={styles.bar}>
-        {state.routes.map((route, index) => {
-          const focused = state.index === index;
-          const label = t(`tabs.${route.name.toLowerCase()}`);
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      {state.routes.map((route, index) => {
+        const focused = state.index === index;
+        const label = t(`tabs.${route.name.toLowerCase()}`);
 
-          const onPress = () => {
-            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
-          };
+        const onPress = () => {
+          const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+          if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+        };
 
-          if (route.name === "Scan") {
-            return (
-              <Pressable
-                key={route.key}
-                onPress={onPress}
-                style={styles.scanSlot}
-                accessibilityRole="tab"
-                accessibilityLabel={label}
-                accessibilityState={{ selected: focused }}
-              >
-                <View style={[styles.scan, focused && styles.scanFocused]}>
-                  <Feather name="camera" size={24} color={focused ? colors.primaryDeep : colors.textOnDark} />
-                </View>
-              </Pressable>
-            );
-          }
-
-          const { set: Icon, name } = ICONS[route.name];
-          const color = focused ? colors.primary : "#9AA79F";
+        if (route.name === "Scan") {
           return (
             <Pressable
               key={route.key}
@@ -59,44 +40,52 @@ export default function TabBar({ state, navigation }) {
               accessibilityLabel={label}
               accessibilityState={{ selected: focused }}
             >
-              <Icon name={name} size={22} color={color} />
-              <Text style={[styles.label, { color }]}>{label}</Text>
-              <View style={[styles.dot, focused && styles.dotActive]} />
+              <View style={[styles.scan, focused && styles.scanFocused]}>
+                <Feather name="camera" size={20} color={colors.textOnDark} />
+              </View>
             </Pressable>
           );
-        })}
-      </View>
+        }
+
+        const { set: Icon, name } = ICONS[route.name];
+        const color = focused ? colors.primary : colors.textMuted;
+        return (
+          <Pressable
+            key={route.key}
+            onPress={onPress}
+            style={styles.item}
+            accessibilityRole="tab"
+            accessibilityLabel={label}
+            accessibilityState={{ selected: focused }}
+          >
+            <Icon name={name} size={21} color={color} />
+            <Text style={[styles.label, { color }, focused && styles.labelFocused]}>{label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: "absolute", left: 16, right: 16 },
   bar: {
     flexDirection: "row",
-    alignItems: "center",
-    height: 70,
+    paddingTop: 8,
     paddingHorizontal: 8,
-    borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    ...shadow.floating,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
   },
-  item: { flex: 1, alignItems: "center", justifyContent: "center", paddingTop: 6 },
-  label: { ...type.caption, fontSize: 11, lineHeight: 14, marginTop: 3 },
-  dot: { width: 4, height: 4, borderRadius: 2, marginTop: 3, backgroundColor: "transparent" },
-  dotActive: { backgroundColor: colors.primary },
-  scanSlot: { flex: 1, alignItems: "center" },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 48 },
+  label: { ...type.caption, fontSize: 11, lineHeight: 14, marginTop: 4 },
+  labelFocused: { fontFamily: type.label.fontFamily },
   scan: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    marginTop: -34,
+    width: 48,
+    height: 40,
+    borderRadius: radius.md,
     backgroundColor: colors.primary,
-    borderWidth: 5,
-    borderColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
-    ...shadow.floating,
   },
-  scanFocused: { backgroundColor: colors.accent },
+  scanFocused: { backgroundColor: colors.primaryDeep },
 });

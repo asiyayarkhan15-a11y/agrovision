@@ -11,7 +11,7 @@ function FeatureTag({ icon, title, value, style }) {
   return (
     <View style={[styles.tag, style]}>
       <View style={styles.tagIcon}>
-        <Feather name={icon} size={15} color={colors.primaryDeep} />
+        <Feather name={icon} size={15} color={colors.accent} />
       </View>
       <View>
         <Text style={styles.tagTitle}>{title}</Text>
@@ -77,9 +77,9 @@ const styles = StyleSheet.create({
 
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   logo: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: radius.sm,
     backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: colors.accent,
+    backgroundColor: "rgba(255,255,255,0.16)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -125,13 +125,11 @@ const styles = StyleSheet.create({
   },
   eyebrowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
   eyebrowText: { ...type.overline, color: colors.textOnDark },
-  titleLine: { ...type.h1, fontSize: 30, color: colors.textOnDark },
-  title: { ...type.display, fontSize: 46, lineHeight: 52, color: colors.textOnDark },
+  titleLine: { ...type.h1, color: colors.textOnDarkMuted },
+  title: { ...type.display, fontSize: 38, lineHeight: 44, color: colors.textOnDark },
   titleAccent: { color: colors.accent },
   subtitle: {
     ...type.body,
-    fontSize: 16,
-    lineHeight: 24,
     color: colors.textOnDarkMuted,
     marginTop: spacing.md,
     marginBottom: spacing.xxl,

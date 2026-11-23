@@ -20,24 +20,22 @@ function greetingKey(hour) {
   return "home.evening";
 }
 
-function ActionCard({ icon, iconSet = "feather", title, subtitle, onPress }) {
+function ActionRow({ icon, iconSet = "feather", title, subtitle, onPress, divider }) {
   const Icon = iconSet === "mci" ? MaterialCommunityIcons : Feather;
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.action, divider && styles.actionDivider, pressed && styles.actionPressed]}
       accessibilityRole="button"
     >
-      <View style={styles.actionTop}>
-        <View style={styles.actionIcon}>
-          <Icon name={icon} size={22} color={colors.primary} />
-        </View>
-        <View style={styles.actionArrow}>
-          <Feather name="arrow-up-right" size={16} color={colors.text} />
-        </View>
+      <View style={styles.actionIcon}>
+        <Icon name={icon} size={20} color={colors.primary} />
       </View>
-      <Text style={styles.actionTitle}>{title}</Text>
-      <Text style={styles.actionSubtitle}>{subtitle}</Text>
+      <View style={styles.actionText}>
+        <Text style={styles.actionTitle}>{title}</Text>
+        <Text style={styles.actionSubtitle}>{subtitle}</Text>
+      </View>
+      <Feather name="chevron-right" size={18} color={colors.textMuted} />
     </Pressable>
   );
 }
@@ -60,7 +58,7 @@ export default function HomeScreen({ navigation }) {
     <View style={styles.fill}>
       <StatusBar style="light" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -112,26 +110,34 @@ export default function HomeScreen({ navigation }) {
               style={({ pressed }) => [styles.heroButton, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Feather name="camera" size={16} color={colors.primaryDeep} />
+              <Feather name="camera" size={16} color={colors.primary} />
               <Text style={styles.heroButtonText}>{t("home.heroButton")}</Text>
             </Pressable>
           </ImageBackground>
 
           <Text style={styles.sectionTitle}>{t("home.quickActions")}</Text>
           <View style={styles.actions}>
-            <ActionCard
+            <ActionRow
               icon="leaf-maple"
               iconSet="mci"
               title={t("home.detect")}
               subtitle={t("home.detectSub")}
               onPress={() => navigation.navigate("Scan")}
             />
-            <ActionCard
+            <ActionRow
               icon="sprout-outline"
               iconSet="mci"
               title={t("home.recommend")}
               subtitle={t("home.recommendSub")}
               onPress={() => navigation.navigate("Crops")}
+              divider
+            />
+            <ActionRow
+              icon="book-open"
+              title={t("tips.title")}
+              subtitle={t("home.tipsSub")}
+              onPress={() => navigation.navigate("Tips")}
+              divider
             />
           </View>
 
@@ -166,9 +172,7 @@ export default function HomeScreen({ navigation }) {
 
         <View style={styles.body}>
           <View style={styles.tip}>
-            <View style={styles.tipIcon}>
-              <Feather name="sun" size={20} color={colors.primaryDeep} />
-            </View>
+            <Feather name="info" size={18} color={colors.primary} style={styles.tipIcon} />
             <View style={styles.tipText}>
               <Text style={styles.tipTitle}>{t("home.tipTitle")}</Text>
               <Text style={styles.tipBody}>{t("home.tipText")}</Text>
@@ -182,37 +186,32 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
-  pressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
+  pressed: { opacity: 0.9 },
 
-  header: {
-    paddingHorizontal: spacing.xl,
-    paddingBottom: 96,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
-  },
+  header: { paddingHorizontal: spacing.xl, paddingBottom: 88 },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.lg },
   headerText: { flex: 1 },
-  greeting: { ...type.body, fontSize: 16, color: colors.textOnDarkMuted },
-  name: { ...type.h1, color: colors.textOnDark },
+  greeting: { ...type.caption, fontSize: 14, color: colors.textOnDarkMuted },
+  name: { ...type.h1, color: colors.textOnDark, marginTop: 2 },
   dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
-  date: { ...type.caption, color: colors.textOnDarkMuted },
+  date: { ...type.caption, fontSize: 12, color: colors.textOnDarkMuted },
   avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: colors.accent,
-    borderWidth: 3,
-    borderColor: "rgba(255,255,255,0.35)",
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: colors.glass,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { ...type.h2, color: colors.primaryDeep },
+  avatarText: { ...type.title, color: colors.textOnDark },
 
-  body: { paddingHorizontal: spacing.xl },
+  body: { paddingHorizontal: spacing.lg },
 
   hero: {
-    marginTop: -72,
-    minHeight: 196,
+    marginTop: -64,
+    minHeight: 184,
     padding: spacing.xl,
     borderRadius: radius.lg,
     justifyContent: "center",
@@ -221,83 +220,58 @@ const styles = StyleSheet.create({
   },
   heroImage: { borderRadius: radius.lg },
   heroEyebrow: { ...type.overline, color: colors.accent },
-  heroTitle: { ...type.h2, fontSize: 22, lineHeight: 28, color: colors.textOnDark, marginTop: 6, maxWidth: 220 },
-  heroText: { ...type.caption, fontSize: 14, lineHeight: 20, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 220 },
+  heroTitle: { ...type.h2, fontSize: 20, lineHeight: 26, color: colors.textOnDark, marginTop: 6, maxWidth: 230 },
+  heroText: { ...type.caption, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 230 },
   heroButton: {
     alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     marginTop: spacing.lg,
-    height: 42,
-    paddingHorizontal: 18,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
-  },
-  heroButtonText: { ...type.label, color: colors.primaryDeep },
-
-  sectionTitle: { ...type.h2, color: colors.text, marginTop: spacing.xxl, marginBottom: spacing.md },
-
-  actions: { flexDirection: "row", gap: spacing.md },
-  action: {
-    flex: 1,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
+    height: 40,
+    paddingHorizontal: 16,
+    borderRadius: radius.sm,
     backgroundColor: colors.surface,
-    ...shadow.card,
   },
-  actionTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  heroButtonText: { ...type.label, color: colors.primary },
+
+  sectionTitle: { ...type.overline, color: colors.textMuted, textTransform: "uppercase", marginTop: spacing.xxl, marginBottom: spacing.md },
+
+  actions: { borderRadius: radius.lg, backgroundColor: colors.surface, overflow: "hidden", ...shadow.card },
+  action: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.lg },
+  actionDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  actionPressed: { backgroundColor: colors.surfaceMuted },
   actionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
+    width: 38,
+    height: 38,
+    borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
-  actionArrow: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  actionTitle: { ...type.title, color: colors.text, marginTop: spacing.lg },
-  actionSubtitle: { ...type.caption, color: colors.textMuted, marginTop: 2 },
+  actionText: { flex: 1 },
+  actionTitle: { ...type.title, color: colors.text },
+  actionSubtitle: { ...type.caption, fontSize: 12, color: colors.textMuted, marginTop: 1 },
 
-  cropList: { paddingHorizontal: spacing.xl, gap: spacing.md },
-  crop: { width: 150, height: 190, padding: spacing.md, justifyContent: "flex-end" },
-  cropImage: { borderRadius: radius.lg },
-  cropName: { ...type.h2, color: colors.textOnDark },
-  cropChip: {
-    alignSelf: "flex-start",
-    marginTop: 6,
-    paddingVertical: 3,
-    paddingHorizontal: 10,
-    borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.2)",
-  },
-  cropChipText: { ...type.caption, fontSize: 12, color: colors.textOnDark },
+  cropList: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  crop: { width: 140, height: 168, padding: spacing.md, justifyContent: "flex-end" },
+  cropImage: { borderRadius: radius.md },
+  cropName: { ...type.title, fontSize: 16, color: colors.textOnDark },
+  cropChip: { marginTop: 2 },
+  cropChipText: { ...type.caption, fontSize: 12, color: colors.textOnDarkMuted },
 
   tip: {
     flexDirection: "row",
     gap: spacing.md,
     marginTop: spacing.xxl,
     padding: spacing.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
-  tipIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  tipIcon: { marginTop: 1 },
   tipText: { flex: 1 },
-  tipTitle: { ...type.title, color: colors.primaryDeep },
-  tipBody: { ...type.caption, fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 2 },
+  tipTitle: { ...type.title, color: colors.text },
+  tipBody: { ...type.caption, color: colors.textMuted, marginTop: 2 },
 });

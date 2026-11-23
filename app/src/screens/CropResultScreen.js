@@ -36,7 +36,7 @@ export default function CropResultScreen({ navigation, route }) {
     <View style={styles.fill}>
       <StatusBar style="light" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -91,7 +91,7 @@ export default function CropResultScreen({ navigation, route }) {
               <Text style={styles.bestLabel}>{t("result.bestMatch")}</Text>
               <View style={styles.bestRow}>
                 <View style={styles.bestIcon}>
-                  <MaterialCommunityIcons name="sprout" size={26} color={colors.primaryDeep} />
+                  <MaterialCommunityIcons name="sprout" size={26} color={colors.textOnDark} />
                 </View>
                 <View style={styles.bestText}>
                   <Text style={styles.bestName}>{t(`crops.${best.crop}`)}</Text>
@@ -162,8 +162,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.xl,
     paddingBottom: 56,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
   },
   back: {
     width: 42,
@@ -195,7 +193,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: colors.accent,
+    backgroundColor: "rgba(255,255,255,0.16)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -209,7 +207,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     overflow: "hidden",
   },
-  bestBarFill: { height: "100%", borderRadius: 4, backgroundColor: colors.accent },
+  bestBarFill: { height: "100%", borderRadius: 4, backgroundColor: colors.textOnDark },
 
   sectionTitle: { ...type.h2, color: colors.text, marginTop: spacing.xxl, marginBottom: spacing.md },
   card: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow.card },

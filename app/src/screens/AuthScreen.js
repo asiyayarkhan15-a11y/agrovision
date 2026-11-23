@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  heroTitle: { ...type.h1, fontSize: 32, lineHeight: 38, color: colors.textOnDark },
+  heroTitle: { ...type.h1, fontSize: 28, lineHeight: 34, color: colors.textOnDark },
   heroSubtitle: { ...type.body, color: colors.textOnDarkMuted, marginTop: 4 },
 
   sheet: {
@@ -310,9 +310,9 @@ const styles = StyleSheet.create({
 
   switch: {
     flexDirection: "row",
-    height: 52,
+    height: 48,
     padding: 4,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     backgroundColor: colors.surfaceMuted,
   },
   switchThumb: {
@@ -320,12 +320,12 @@ const styles = StyleSheet.create({
     top: 4,
     left: 4,
     bottom: 4,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     backgroundColor: colors.surface,
     ...shadow.card,
   },
   switchOption: { flex: 1, alignItems: "center", justifyContent: "center" },
-  switchLabel: { ...type.label, fontSize: 15, color: colors.textMuted },
+  switchLabel: { ...type.label, fontSize: 14, color: colors.textMuted },
   switchLabelActive: { color: colors.primary },
 
   fields: { gap: 18, marginTop: spacing.xl },
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   submit: { marginTop: spacing.xl },
 
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: spacing.lg },
-  dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
+  dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   dividerText: { ...type.caption, color: colors.textMuted },
 
   terms: { ...type.caption, color: colors.textMuted, textAlign: "center", marginTop: spacing.lg },

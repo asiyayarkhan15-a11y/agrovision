@@ -83,7 +83,7 @@ export default function TipsScreen() {
     <View style={styles.fill}>
       <StatusBar style="light" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
       >
         <ImageBackground source={cropImage} style={styles.hero}>

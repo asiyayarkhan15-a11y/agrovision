@@ -43,7 +43,7 @@ export default function ScanScreen({ navigation }) {
     <View style={styles.fill}>
       <StatusBar style="light" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -112,7 +112,7 @@ export default function ScanScreen({ navigation }) {
                 accessibilityRole="button"
               >
                 <View style={styles.pickIconLight}>
-                  <Feather name="camera" size={22} color={colors.primaryDeep} />
+                  <Feather name="camera" size={22} color={colors.textOnDark} />
                 </View>
                 <Text style={styles.pickLabelLight}>{t("scan.camera")}</Text>
               </Pressable>
@@ -160,8 +160,6 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.xl,
     paddingBottom: 46,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
   },
   title: { ...type.h1, color: colors.textOnDark },
   subtitle: { ...type.body, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 300 },
@@ -210,7 +208,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.accent,
+    backgroundColor: "rgba(255,255,255,0.16)",
     alignItems: "center",
     justifyContent: "center",
   },

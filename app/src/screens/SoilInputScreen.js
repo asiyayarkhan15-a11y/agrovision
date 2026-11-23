@@ -9,15 +9,20 @@ import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
 import { colors, fonts, radius, shadow, spacing, type } from "../theme";
 
-// unit + the range the model was trained on (ml/models/crop_recommender_v1.json)
+// unit + the range the model was trained on (ml/models/crop_recommender_v1.json); order = keyboard "next" order
 const FIELDS = [
   { key: "N", unit: "soil.unitKgHa", min: 0, max: 140, example: "90" },
   { key: "P", unit: "soil.unitKgHa", min: 5, max: 145, example: "42" },
   { key: "K", unit: "soil.unitKgHa", min: 5, max: 205, example: "43" },
+  { key: "ph", unit: "", min: 3.5, max: 9.9, example: "6.5" },
   { key: "temperature", unit: "soil.unitC", min: 9, max: 42, example: "21" },
   { key: "humidity", unit: "soil.unitPercent", min: 14, max: 95, example: "82" },
-  { key: "ph", unit: "", min: 3.5, max: 9.9, example: "6.5" },
   { key: "rainfall", unit: "soil.unitMm", min: 20, max: 299, example: "203" },
+];
+
+const GROUPS = [
+  { key: "groupSoil", icon: "layers", fields: ["N", "P", "K", "ph"] },
+  { key: "groupClimate", icon: "cloud", fields: ["temperature", "humidity", "rainfall"] },
 ];
 
 const empty = Object.fromEntries(FIELDS.map((f) => [f.key, ""]));
@@ -34,7 +39,7 @@ function SoilField({ field, value, error, onChange, inputRef, onSubmitEditing, r
           ref={inputRef}
           style={styles.input}
           keyboardType="decimal-pad"
-          placeholder="—"
+          placeholder={field.example}
           placeholderTextColor="#B6C1B9"
           value={value}
           onChangeText={onChange}
@@ -86,11 +91,28 @@ export default function SoilInputScreen({ navigation }) {
     navigation.navigate("CropResult", { soil });
   };
 
+  const renderField = (key) => {
+    const index = FIELDS.findIndex((f) => f.key === key);
+    const last = index === FIELDS.length - 1;
+    return (
+      <SoilField
+        key={key}
+        field={FIELDS[index]}
+        value={values[key]}
+        error={errors[key]}
+        onChange={update(key)}
+        inputRef={(r) => (refs.current[key] = r)}
+        returnKeyType={last ? "done" : "next"}
+        onSubmitEditing={() => (last ? submit() : refs.current[FIELDS[index + 1].key]?.focus())}
+      />
+    );
+  };
+
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <StatusBar style="light" />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -104,35 +126,31 @@ export default function SoilInputScreen({ navigation }) {
           <Text style={styles.subtitle}>{t("soil.subtitle")}</Text>
         </LinearGradient>
 
-        <View style={styles.sheet}>
+        <View style={styles.body}>
+          {GROUPS.map((group) => (
+            <View key={group.key} style={styles.card}>
+              <View style={styles.cardHead}>
+                <View style={styles.cardIcon}>
+                  <Feather name={group.icon} size={17} color={colors.primary} />
+                </View>
+                <View style={styles.cardTitles}>
+                  <Text style={styles.cardTitle}>{t(`soil.${group.key}`)}</Text>
+                  <Text style={styles.cardSub}>{t(`soil.${group.key}Sub`)}</Text>
+                </View>
+              </View>
+              <View style={styles.grid}>{group.fields.map(renderField)}</View>
+            </View>
+          ))}
+
           <View style={styles.note}>
-            <Feather name="info" size={16} color={colors.primary} />
+            <Feather name="info" size={15} color={colors.textMuted} style={styles.noteIcon} />
             <Text style={styles.noteText}>{t("soil.note")}</Text>
           </View>
 
-          <View style={styles.grid}>
-            {FIELDS.map((field, index) => (
-              <SoilField
-                key={field.key}
-                field={field}
-                value={values[field.key]}
-                error={errors[field.key]}
-                onChange={update(field.key)}
-                inputRef={(r) => (refs.current[field.key] = r)}
-                returnKeyType={index === FIELDS.length - 1 ? "done" : "next"}
-                onSubmitEditing={() =>
-                  index === FIELDS.length - 1 ? submit() : refs.current[FIELDS[index + 1].key]?.focus()
-                }
-              />
-            ))}
-          </View>
-
-          <Pressable onPress={fillExample} style={styles.example} accessibilityRole="button">
-            <Feather name="zap" size={15} color={colors.primary} />
+          <Button label={t("soil.submit")} icon="search" onPress={submit} style={styles.submit} />
+          <Pressable onPress={fillExample} style={styles.example} hitSlop={8} accessibilityRole="button">
             <Text style={styles.exampleText}>{t("soil.example")}</Text>
           </Pressable>
-
-          <Button label={t("soil.submit")} icon="search" onPress={submit} style={styles.submit} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -142,66 +160,58 @@ export default function SoilInputScreen({ navigation }) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
 
-  header: {
-    paddingHorizontal: spacing.xl,
-    paddingBottom: 52,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
-  },
+  header: { paddingHorizontal: spacing.xl, paddingBottom: 52 },
   title: { ...type.h1, color: colors.textOnDark },
-  subtitle: { ...type.body, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 300 },
+  subtitle: { ...type.body, fontSize: 14, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 320 },
 
-  sheet: {
-    marginTop: -28,
-    marginHorizontal: spacing.lg,
+  body: { paddingHorizontal: spacing.lg, marginTop: -28 },
+
+  card: {
     padding: spacing.lg,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
+    marginBottom: spacing.md,
     ...shadow.card,
   },
-
-  note: {
-    flexDirection: "row",
-    gap: 10,
-    padding: spacing.md,
-    borderRadius: radius.md,
+  cardHead: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginBottom: spacing.lg },
+  cardIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  noteText: { ...type.caption, color: colors.primaryDeep, flex: 1 },
+  cardTitles: { flex: 1 },
+  cardTitle: { ...type.title, color: colors.text },
+  cardSub: { ...type.caption, fontSize: 12, color: colors.textMuted, marginTop: 1 },
 
-  grid: { flexDirection: "row", flexWrap: "wrap", marginTop: spacing.lg, marginHorizontal: -spacing.sm },
-  field: { width: "50%", paddingHorizontal: spacing.sm, marginBottom: spacing.md },
-  fieldLabel: { ...type.label, color: colors.text, marginBottom: 6 },
+  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -6 },
+  field: { width: "50%", paddingHorizontal: 6, marginBottom: spacing.md },
+  fieldLabel: { ...type.label, color: colors.textMuted, marginBottom: 6 },
   inputBox: {
-    height: 52,
+    height: 48,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 14,
-    borderRadius: radius.md,
-    borderWidth: 1.2,
+    paddingHorizontal: 12,
+    borderRadius: radius.sm,
+    borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
   },
-  inputBoxFocused: { borderColor: colors.primary },
+  inputBoxFocused: { borderColor: colors.primary, backgroundColor: colors.surface },
   inputBoxError: { borderColor: colors.danger },
-  input: { flex: 1, height: "100%", fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
+  input: { flex: 1, height: "100%", fontFamily: fonts.medium, fontSize: 16, color: colors.text },
   unit: { ...type.caption, fontSize: 12, color: colors.textMuted },
   hint: { ...type.caption, fontSize: 11, color: colors.textMuted, marginTop: 4 },
   hintError: { color: colors.danger },
 
-  example: {
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
-    marginTop: spacing.xs,
-  },
-  exampleText: { ...type.label, color: colors.primary },
+  note: { flexDirection: "row", gap: 8, paddingHorizontal: spacing.xs, marginTop: spacing.xs },
+  noteIcon: { marginTop: 1 },
+  noteText: { ...type.caption, fontSize: 12, color: colors.textMuted, flex: 1 },
 
   submit: { marginTop: spacing.xl },
+  example: { alignSelf: "center", marginTop: spacing.lg },
+  exampleText: { ...type.label, color: colors.primary },
 });

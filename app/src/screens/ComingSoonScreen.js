@@ -19,7 +19,7 @@ export default function ComingSoonScreen({ route }) {
   const { icon, set: Icon, title, text } = CONTENT[route.name];
 
   return (
-    <View style={[styles.fill, { paddingTop: insets.top + spacing.lg, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
+    <View style={[styles.fill, { paddingTop: insets.top + spacing.lg, paddingBottom: TAB_BAR_SPACE }]}>
       <StatusBar style="dark" />
       <Text style={styles.heading}>{t(title)}</Text>
 
