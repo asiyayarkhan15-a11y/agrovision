@@ -2,24 +2,10 @@ import { ImageBackground, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import SwipeButton from "../components/SwipeButton";
 import { useLanguage } from "../i18n";
 import { colors, radius, spacing, type } from "../theme";
-
-function FeatureTag({ icon, title, value, style }) {
-  return (
-    <View style={[styles.tag, style]}>
-      <View style={styles.tagIcon}>
-        <Feather name={icon} size={15} color={colors.accent} />
-      </View>
-      <View>
-        <Text style={styles.tagTitle}>{title}</Text>
-        <Text style={styles.tagValue}>{value}</Text>
-      </View>
-    </View>
-  );
-}
 
 export default function WelcomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -37,19 +23,9 @@ export default function WelcomeScreen({ navigation }) {
       <View style={[styles.content, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl }]}>
         <View style={styles.brandRow}>
           <View style={styles.logo}>
-            <Ionicons name="leaf" size={18} color={colors.primaryDeep} />
+            <Ionicons name="leaf" size={24} color={colors.primaryDeep} />
           </View>
           <Text style={styles.brand}>{t("welcome.brand")}</Text>
-        </View>
-
-        <View style={styles.tags}>
-          <FeatureTag icon="camera" title={t("welcome.tagDisease")} value={t("welcome.tagDiseaseValue")} />
-          <FeatureTag
-            icon="bar-chart-2"
-            title={t("welcome.tagCrops")}
-            value={t("welcome.tagCropsValue")}
-            style={styles.tagRight}
-          />
         </View>
 
         <View>
@@ -75,45 +51,19 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.primaryDeep },
   content: { flex: 1, paddingHorizontal: spacing.xl, justifyContent: "space-between" },
 
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   logo: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.sm,
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
     backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
   },
-  brand: { ...type.title, fontSize: 18, color: colors.textOnDark, letterSpacing: 0.3 },
-
-  tags: { gap: 14, marginTop: "auto", marginBottom: 36 },
-  tag: {
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingVertical: 8,
-    paddingLeft: 8,
-    paddingRight: 16,
-    borderRadius: radius.pill,
-    backgroundColor: "rgba(10,40,24,0.45)",
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-  },
-  tagRight: { alignSelf: "flex-end" },
-  tagIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: "rgba(255,255,255,0.16)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tagTitle: { ...type.caption, fontSize: 12, lineHeight: 15, color: colors.textOnDarkMuted },
-  tagValue: { ...type.label, color: colors.textOnDark },
+  brand: { ...type.h1, fontSize: 26, lineHeight: 32, color: colors.textOnDark, letterSpacing: 0.3 },
 
   eyebrow: {
-    alignSelf: "flex-start",
+    alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -125,12 +75,15 @@ const styles = StyleSheet.create({
   },
   eyebrowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
   eyebrowText: { ...type.overline, color: colors.textOnDark },
-  titleLine: { ...type.h1, color: colors.textOnDarkMuted },
-  title: { ...type.display, fontSize: 38, lineHeight: 44, color: colors.textOnDark },
+  // both title lines use the same bold font; only the size differs
+  titleLine: { ...type.display, fontSize: 28, lineHeight: 34, color: colors.textOnDark, textAlign: "center" },
+  title: { ...type.display, fontSize: 42, lineHeight: 48, color: colors.textOnDark, textAlign: "center" },
   titleAccent: { color: colors.accent },
   subtitle: {
     ...type.body,
     color: colors.textOnDarkMuted,
+    textAlign: "center",
+    alignSelf: "center",
     marginTop: spacing.md,
     marginBottom: spacing.xxl,
     maxWidth: 340,

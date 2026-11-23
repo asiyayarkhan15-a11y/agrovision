@@ -6,11 +6,7 @@
     "titleStart": "AGRO",
     "titleEnd": "Vision",
     "subtitle": "Diagnose crop diseases from a single leaf photo and find the right crop for your soil.",
-    "swipe": "Swipe to get started",
-    "tagDisease": "Disease detection",
-    "tagDiseaseValue": "11 diseases",
-    "tagCrops": "Crop advice",
-    "tagCropsValue": "18 crops"
+    "swipe": "Swipe to get started"
   },
   "auth": {
     "loginTitle": "Welcome back",
