@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryDeep,
   },
   back: { marginBottom: spacing.lg },
-  overline: { ...type.overline, color: colors.accent, textTransform: "uppercase" },
+  overline: { ...type.overline, color: colors.textOnDark, textTransform: "uppercase" },
   title: { ...type.h1, color: colors.textOnDark, marginTop: 4 },
   heroCrop: { ...type.h2, fontSize: 24, lineHeight: 30, color: colors.textOnDark },
   heroMeta: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
