@@ -3,47 +3,51 @@
 ## Problem
 
 The disease model only knows 14 answers, so it gives one of them for any photo. A photo of a shoe, with
-wheat selected, came back as **leaf rust, 62%** and was shown as a diagnosis.
+wheat selected, came back as **leaf rust, 62%**; leopard-print heels came back as **leaf rust, 89%**.
+Both were shown as real diagnoses.
 
-## What did not work (measured on the local leaf photos in `data/`)
+## Solution: CLIP, zero-shot
 
-| Idea | Why it was dropped |
-|---|---|
-| Share of green pixels | Diseased leaves are often brown: cotton fusarium wilt and rice leaf scald photos have under 2% green, so they would be rejected |
-| Disease model's own probability for the chosen crop | The v3 model gives wheat close-ups about 1% "wheat", and gave Windows wallpapers 80–99% confidence |
-| A general model's total probability on *all* man-made objects | Long thin rice and wheat leaves are read as "ruler", "matchstick", "obelisk" |
+**CLIP ViT-B/32** (OpenAI, MIT licence; quantized ONNX export by Xenova on Hugging Face) was trained on
+400 million image-caption pairs, so it can compare a photo with any written description without extra
+training ("zero-shot").
 
-## What is used
+1. Once, offline: `ml/scripts/build_leaf_check.py` turns fixed descriptions into CLIP text vectors and
+   saves them in `ml/models/leaf_check_clip.json`. 9 describe leaves ("a photo of a plant leaf",
+   "a close-up photo of a diseased crop leaf", "a photo of a crop plant in a field", ...) and 26 describe
+   other things ("a photo of a person", "a photo of high-heeled shoes", "a photo of a car", ...).
+2. Every upload: `backend/leaf_check.py` runs the CLIP image encoder on the photo, compares it with all
+   35 descriptions and takes the share that goes to the leaf descriptions (the **leaf score**).
+3. Leaf score **below 40%** → the API answers `status: "not_leaf"` and does not diagnose. The app shows
+   "Please use a picture of a valid leaf."
 
-A standard ImageNet classifier, **MobileNetV2 1.0 224** (TensorFlow hosted model, Apache 2.0),
-`ml/models/leaf_check_mobilenet_v2.tflite`. The backend adds up its probability on a list of everyday
-things that are clearly not leaves (`NOT_LEAF_IDS` in `backend/app.py`): footwear, clothing, people,
-electronics, furniture, kitchen items, vehicles, dogs and cats, books and screens, balls and toys, fast
-food, and big cats (leopard print). The API answers `status: "not_leaf"` and does not diagnose when:
-
-1. that total is **80% or more**, or
-2. the disease model is unsure (below 60%) **and** the total is **30% or more**. A person standing by a
-   car only scores part-way (ImageNet has no "person" class); such a photo would have been "not sure"
-   anyway, so no confident diagnosis is ever blocked by this rule.
-
-Adding all mammals and birds was tested and rejected: leaves get mistaken for "three-toed sloth" and
-"hummingbird" (5 real leaves would have been blocked). Big cats alone score at most 2.2% on leaves.
-
-Classes that real leaf photos were mistaken for were removed from the list: cardigan (cotton curl
-virus), pop bottle, wine bottle, beer bottle, beer glass, water bottle, ladle (long rice leaves).
+It runs on the laptop with the rest of the backend: no internet and no API key. The farmer never types
+anything; the descriptions are fixed in the code. The 89 MB image model is too large for GitHub, so the
+backend downloads it once on first start (pinned version, SHA-256 checked).
 
 ## Results
 
-| Photos | Result |
+| Photos | Leaf score | Result |
+|---|---|---|
+| 5,204 leaf photos (wheat, rice, cotton datasets) | lowest 49.8, median 99.1 | **0 rejected** |
+| 8 own phone photos of leaves | 72–99 | all pass |
+| People, groups of people, rooms, animals, toys, street (COCO photos) | 0.7–7.9 | all rejected |
+| Photo of a person (TensorFlow sample) | 21 | rejected |
+| Abstract Windows wallpapers | mostly 2–40 | most rejected; some show real plants and pass |
+
+Extra time per scan: about 0.2–0.5 s on the laptop CPU.
+
+## Approaches tried first and dropped
+
+| Idea | Why it was dropped |
 |---|---|
-| 5,204 leaf photos (wheat, rice, cotton datasets + 8 phone photos) | **0 rejected**. Highest score 73.9, 99.9th percentile 49.9 |
-| 8 own phone photos of leaves | all pass (scores 1.5–14.6) |
-| Photo of a person (TensorFlow sample image) | rejected (86.6) |
-| Abstract Windows wallpapers | mostly pass (scores up to ~65) |
+| Share of green pixels | Diseased leaves are often brown: cotton fusarium wilt and rice leaf scald photos have under 2% green |
+| Disease model's own probability for the chosen crop | The v3 model gives wheat close-ups about 1% "wheat", and gave wallpapers 80–99% confidence |
+| ImageNet MobileNetV2 with a list of blocked objects | Long thin leaves are read as "ruler", "matchstick", "hair slide", so leaf-shaped objects (the heels) got through, and widening the list blocked real leaves |
 
-## Limits
+## Limits and future work
 
-- It catches **clear everyday objects**. Abstract images, landscapes, soil or walls can still reach the
-  disease model; they usually end up as "not sure" (below 60%) but not always.
-- The threshold can be changed without code changes: `NOT_LEAF_THRESHOLD` environment variable.
-- The proper fix is a v4 disease model trained with a 15th "not a leaf" class (future work).
+- A photo that really shows plants (a garden, a flower wallpaper) passes the check and goes to the disease
+  model, which then often answers "not sure".
+- The threshold can be changed without code changes: `LEAF_THRESHOLD` environment variable.
+- Future work: a v4 disease model trained with a 15th "not a leaf" class, small enough to run on the phone.
