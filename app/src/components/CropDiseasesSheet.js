@@ -1,8 +1,11 @@
 // Panel that slides up from the bottom of Home: the diseases AGROVision detects for one crop.
+import { useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import Button from "./Button";
+import PhotoViewer from "./PhotoViewer";
+import { DISEASE_PHOTOS } from "../data/diseasePhotos";
 import { useLanguage } from "../i18n";
 import { colors, radius, spacing, type } from "../theme";
 
@@ -10,10 +13,16 @@ export default function CropDiseasesSheet({ crop, onClose, onScan }) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const name = crop ? t(`crops.${crop.key}`) : "";
+  const [zoom, setZoom] = useState(null); // disease label shown large
+
+  const close = () => {
+    setZoom(null);
+    onClose();
+  };
 
   return (
-    <Modal visible={crop != null} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t("home.close")} />
+    <Modal visible={crop != null} transparent animationType="slide" onRequestClose={() => (zoom ? setZoom(null) : close())}>
+      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={t("home.close")} />
       {crop ? (
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}>
           <View style={styles.handle} />
@@ -24,7 +33,7 @@ export default function CropDiseasesSheet({ crop, onClose, onScan }) {
               <Text style={styles.title}>{name}</Text>
               <Text style={styles.subtitle}>{t("home.diseasesWeDetect", { count: crop.labels.length })}</Text>
             </View>
-            <Pressable onPress={onClose} style={styles.close} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("home.close")}>
+            <Pressable onPress={close} style={styles.close} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("home.close")}>
               <Feather name="x" size={20} color={colors.text} />
             </Pressable>
           </View>
@@ -32,9 +41,17 @@ export default function CropDiseasesSheet({ crop, onClose, onScan }) {
           <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
             {crop.labels.map((label, index) => (
               <View key={label} style={[styles.row, index > 0 && styles.rowDivider]}>
-                <View style={styles.number}>
-                  <Text style={styles.numberText}>{index + 1}</Text>
-                </View>
+                <Pressable
+                  onPress={() => setZoom(label)}
+                  style={({ pressed }) => [styles.photo, pressed && styles.pressed]}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={t(`diseases.${label}`)}
+                >
+                  <Image source={DISEASE_PHOTOS[label].thumb} style={styles.photoImage} />
+                  <View style={styles.photoZoom}>
+                    <Feather name="maximize-2" size={10} color={colors.textOnDark} />
+                  </View>
+                </Pressable>
                 <View style={styles.rowText}>
                   <Text style={styles.disease}>{t(`diseases.${label}`)}</Text>
                   <Text style={styles.description}>{t(`diseaseInfo.${label}`)}</Text>
@@ -51,6 +68,13 @@ export default function CropDiseasesSheet({ crop, onClose, onScan }) {
           <Button label={t("home.scanCrop", { crop: name })} icon="camera" onPress={() => onScan(crop.key)} />
         </View>
       ) : null}
+
+      <PhotoViewer
+        photo={zoom ? DISEASE_PHOTOS[zoom].full : null}
+        title={zoom ? t(`diseases.${zoom}`) : ""}
+        text={zoom ? t(`diseaseInfo.${zoom}`) : ""}
+        onClose={() => setZoom(null)}
+      />
     </Modal>
   );
 }
@@ -82,18 +106,22 @@ const styles = StyleSheet.create({
   },
 
   list: { marginBottom: spacing.lg },
-  row: { flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  number: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primarySoft,
+  photo: { width: 72, height: 72, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.surfaceMuted },
+  photoImage: { width: "100%", height: "100%" },
+  photoZoom: {
+    position: "absolute",
+    right: 4,
+    bottom: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "rgba(6,28,17,0.6)",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 1,
   },
-  numberText: { ...type.label, color: colors.primary },
+  pressed: { opacity: 0.85 },
   rowText: { flex: 1 },
   disease: { ...type.title, fontSize: 16, color: colors.text },
   description: { ...type.caption, fontSize: 14, lineHeight: 20, color: colors.textMuted, marginTop: 2 },
