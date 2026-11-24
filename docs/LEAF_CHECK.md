@@ -19,7 +19,15 @@ A standard ImageNet classifier, **MobileNetV2 1.0 224** (TensorFlow hosted model
 `ml/models/leaf_check_mobilenet_v2.tflite`. The backend adds up its probability on a list of everyday
 things that are clearly not leaves (`NOT_LEAF_IDS` in `backend/app.py`): footwear, clothing, people,
 electronics, furniture, kitchen items, vehicles, dogs and cats, books and screens, balls and toys, fast
-food. If that total is **80% or more**, the API answers `status: "not_leaf"` and does not diagnose.
+food, and big cats (leopard print). The API answers `status: "not_leaf"` and does not diagnose when:
+
+1. that total is **80% or more**, or
+2. the disease model is unsure (below 60%) **and** the total is **30% or more**. A person standing by a
+   car only scores part-way (ImageNet has no "person" class); such a photo would have been "not sure"
+   anyway, so no confident diagnosis is ever blocked by this rule.
+
+Adding all mammals and birds was tested and rejected: leaves get mistaken for "three-toed sloth" and
+"hummingbird" (5 real leaves would have been blocked). Big cats alone score at most 2.2% on leaves.
 
 Classes that real leaf photos were mistaken for were removed from the list: cardigan (cotton curl
 virus), pop bottle, wine bottle, beer bottle, beer glass, water bottle, ladle (long rice leaves).

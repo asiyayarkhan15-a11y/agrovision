@@ -33,6 +33,8 @@ BLUR_THRESHOLD = float(os.environ.get("BLUR_THRESHOLD", 5))
 # object (shoe, person, phone, cup, car, dog ...); the disease model alone accepts any photo
 LEAF_CHECK_MODEL = "leaf_check_mobilenet_v2"
 NOT_LEAF_THRESHOLD = float(os.environ.get("NOT_LEAF_THRESHOLD", 80))
+# a lower bar when the disease model is unsure as well (a person beside a car scores only partly)
+NOT_LEAF_UNSURE_THRESHOLD = float(os.environ.get("NOT_LEAF_UNSURE_THRESHOLD", 30))
 MIN_CROP_CONFIDENCE = 10
 MAX_RECOMMENDATIONS = 3
 DISEASE_CROPS = ("wheat", "rice", "cotton")
@@ -71,8 +73,9 @@ NOT_LEAF_IDS = _ids(
      799, 831, 857, 859, 861, 894, 896, 897, 905, 999],                            # furniture, home
     [478, 504, 505, 567, 572, 659, 692, 720, 725, 728, 809, 813, 849, 899, 909, 910, 923, 968],  # kitchen
     [407, 436, 444, 468, 479, 511, 555, 569, 581, 609, 627, 654, 656, 661, 665, 670, 671, 675, 717, 734,
-     751, 779, 817, 864, 867, 870, 880],                                           # vehicles
-    range(151, 286),                                                               # dogs, wolves, cats
+     751, 779, 817, 864, 867, 870, 880, 475, 785],                                 # vehicles
+    [703, 704, 919, 920],                                                          # street
+    range(151, 294),                                                    # dogs, wolves, cats, big cats (leopard print)
     [446, 549, 681, 916, 917, 918, 921, 922],                                      # paper, books, screens
     [429, 430, 768, 805, 850, 852, 890],                                           # balls, toys
     [930, 931, 933, 934, 963, 965],                                                # fast food
@@ -146,6 +149,11 @@ def blur_score(image):
     return float(laplacian.var())
 
 
+def not_leaf_response(crop):
+    return jsonify({"status": "not_leaf", "crop": crop, "prediction": None,
+                    "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
+
+
 def not_leaf_score(image):
     """Percent of the ImageNet model's belief that goes to everyday objects (see NOT_LEAF_IDS)."""
     x = np.asarray(image.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR), dtype=np.float32) / 127.5 - 1.0
@@ -176,9 +184,9 @@ def detect_disease():
         pass   # a broken EXIF block: use the photo as it is rather than fail
     image = image.convert("RGB")
 
-    if not_leaf_score(image) >= NOT_LEAF_THRESHOLD:
-        return jsonify({"status": "not_leaf", "crop": crop, "prediction": None,
-                        "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
+    object_score = not_leaf_score(image)
+    if object_score >= NOT_LEAF_THRESHOLD:
+        return not_leaf_response(crop)
 
     if blur_score(image) < BLUR_THRESHOLD:
         return jsonify({"status": "unclear_image", "crop": crop, "prediction": None,
@@ -196,6 +204,9 @@ def detect_disease():
     top3 = [{"label": DISEASE_LABELS[candidates[i]], "confidence": round(float(scores[i]), 1)} for i in order[:3]]
 
     best = top3[0]
+    if best["confidence"] < CONFIDENCE_THRESHOLD and object_score >= NOT_LEAF_UNSURE_THRESHOLD:
+        return not_leaf_response(crop)
+
     return jsonify({
         "status": "ok" if best["confidence"] >= CONFIDENCE_THRESHOLD else "not_confident",
         "crop": crop or best["label"].split("_")[0],
