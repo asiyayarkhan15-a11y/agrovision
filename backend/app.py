@@ -29,6 +29,10 @@ IMG_SIZE = 224
 CONFIDENCE_THRESHOLD = float(os.environ.get("CONFIDENCE_THRESHOLD", 60))
 # measured on the training photos: 99% of sharp photos score above 12.7, heavy blur never above 4.8
 BLUR_THRESHOLD = float(os.environ.get("BLUR_THRESHOLD", 5))
+# leaf check: a general ImageNet model (MobileNetV2) scores how much the photo looks like an everyday
+# object (shoe, person, phone, cup, car, dog ...); the disease model alone accepts any photo
+LEAF_CHECK_MODEL = "leaf_check_mobilenet_v2"
+NOT_LEAF_THRESHOLD = float(os.environ.get("NOT_LEAF_THRESHOLD", 80))
 MIN_CROP_CONFIDENCE = 10
 MAX_RECOMMENDATIONS = 3
 DISEASE_CROPS = ("wheat", "rice", "cotton")
@@ -43,6 +47,36 @@ interpreter = Interpreter(model_path=str(MODELS / f"{DISEASE_MODEL}.tflite"))
 interpreter.allocate_tensors()
 INPUT = interpreter.get_input_details()[0]
 OUTPUT = interpreter.get_output_details()[0]
+
+leaf_check = Interpreter(model_path=str(MODELS / f"{LEAF_CHECK_MODEL}.tflite"))
+leaf_check.allocate_tensors()
+LEAF_INPUT = leaf_check.get_input_details()[0]
+LEAF_OUTPUT = leaf_check.get_output_details()[0]
+
+
+def _ids(*groups):
+    return np.array(sorted({i for g in groups for i in g}))
+
+
+# ImageNet class ids (0-based) of things that are clearly not a leaf. Classes that real leaf photos get
+# mistaken for (cardigan, bottles, ladle, ...) are left out; see docs/LEAF_CHECK.md
+NOT_LEAF_IDS = _ids(
+    [502, 514, 630, 770, 774, 806, 788],                                           # footwear
+    [399, 400, 411, 414, 433, 445, 451, 452, 457, 459, 501, 515, 529, 568, 578, 601, 608, 610, 614, 617,
+     638, 639, 643, 652, 655, 658, 679, 689, 697, 735, 748, 775, 793, 796, 808, 834, 836, 837, 841, 842,
+     869, 887, 893, 903, 906, 981, 982, 983],                                      # clothing, people
+    [409, 487, 508, 527, 530, 531, 545, 590, 605, 619, 620, 632, 662, 664, 673, 732, 759, 761, 782, 810,
+     846, 851, 878, 892],                                                          # electronics
+    [423, 435, 453, 493, 495, 516, 520, 526, 532, 534, 539, 548, 559, 564, 651, 721, 750, 760, 765, 794,
+     799, 831, 857, 859, 861, 894, 896, 897, 905, 999],                            # furniture, home
+    [478, 504, 505, 567, 572, 659, 692, 720, 725, 728, 809, 813, 849, 899, 909, 910, 923, 968],  # kitchen
+    [407, 436, 444, 468, 479, 511, 555, 569, 581, 609, 627, 654, 656, 661, 665, 670, 671, 675, 717, 734,
+     751, 779, 817, 864, 867, 870, 880],                                           # vehicles
+    range(151, 286),                                                               # dogs, wolves, cats
+    [446, 549, 681, 916, 917, 918, 921, 922],                                      # paper, books, screens
+    [429, 430, 768, 805, 850, 852, 890],                                           # balls, toys
+    [930, 931, 933, 934, 963, 965],                                                # fast food
+)
 
 # organic / chemical / preventive advice per disease, with the source it was taken from
 TREATMENTS = json.loads((DATA / "treatments.json").read_text(encoding="utf-8"))
@@ -112,6 +146,15 @@ def blur_score(image):
     return float(laplacian.var())
 
 
+def not_leaf_score(image):
+    """Percent of the ImageNet model's belief that goes to everyday objects (see NOT_LEAF_IDS)."""
+    x = np.asarray(image.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR), dtype=np.float32) / 127.5 - 1.0
+    leaf_check.set_tensor(LEAF_INPUT["index"], x[None])
+    leaf_check.invoke()
+    p = leaf_check.get_tensor(LEAF_OUTPUT["index"])[0][1:].astype(np.float64)  # [0] is "background"
+    return float(p[NOT_LEAF_IDS].sum() / p.sum() * 100)
+
+
 @app.post("/api/detect-disease")
 def detect_disease():
     upload = request.files.get("image")
@@ -124,9 +167,18 @@ def detect_disease():
 
     try:
         image = Image.open(io.BytesIO(upload.read()))
-        image = ImageOps.exif_transpose(image).convert("RGB")   # phone photos carry a rotation tag
+        image.load()
     except (UnidentifiedImageError, OSError):
         return error(400, "bad_image", "The file is not a readable JPEG or PNG image")
+    try:
+        image = ImageOps.exif_transpose(image)   # phone photos carry a rotation tag
+    except Exception:
+        pass   # a broken EXIF block: use the photo as it is rather than fail
+    image = image.convert("RGB")
+
+    if not_leaf_score(image) >= NOT_LEAF_THRESHOLD:
+        return jsonify({"status": "not_leaf", "crop": crop, "prediction": None,
+                        "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
 
     if blur_score(image) < BLUR_THRESHOLD:
         return jsonify({"status": "unclear_image", "crop": crop, "prediction": None,

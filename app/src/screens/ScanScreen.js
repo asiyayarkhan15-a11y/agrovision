@@ -9,7 +9,7 @@ import Button from "../components/Button";
 import BackButton from "../components/BackButton";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
-import { colors, radius, shadow, spacing, type } from "../theme";
+import { colors, header as headerBand, radius, shadow, spacing, type } from "../theme";
 
 const CROPS = [
   { key: "wheat", image: require("../../assets/images/crop_wheat.jpg") },
@@ -42,21 +42,16 @@ export default function ScanScreen({ navigation }) {
 
   return (
     <View style={styles.fill}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
       >
-        <LinearGradient
-          colors={[colors.primary, colors.primaryDeep]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + spacing.lg }]}
-        >
-          <BackButton to="Home" style={styles.back} />
+        <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
+          <BackButton to="Home" dark style={styles.back} />
           <Text style={styles.title}>{t("scan.title")}</Text>
           <Text style={styles.subtitle}>{t("scan.subtitle")}</Text>
-        </LinearGradient>
+        </View>
 
         <View style={styles.body}>
           <Text style={styles.step}>{t("scan.step1")}</Text>
@@ -110,13 +105,13 @@ export default function ScanScreen({ navigation }) {
             <View style={styles.pickRow}>
               <Pressable
                 onPress={takePhoto}
-                style={({ pressed }) => [styles.pick, styles.pickPrimary, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.pick, pressed && styles.pressed]}
                 accessibilityRole="button"
               >
-                <View style={styles.pickIconLight}>
-                  <Feather name="camera" size={22} color={colors.textOnDark} />
+                <View style={styles.pickIcon}>
+                  <Feather name="camera" size={22} color={colors.primary} />
                 </View>
-                <Text style={styles.pickLabelLight}>{t("scan.camera")}</Text>
+                <Text style={styles.pickLabel}>{t("scan.camera")}</Text>
               </Pressable>
               <Pressable
                 onPress={pickPhoto}
@@ -160,12 +155,9 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
 
   back: { marginBottom: spacing.lg },
-  header: {
-    paddingHorizontal: spacing.xl,
-    paddingBottom: 46,
-  },
-  title: { ...type.h1, color: colors.textOnDark },
-  subtitle: { ...type.body, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 300 },
+  header: headerBand,
+  title: { ...type.h1, fontSize: 28, lineHeight: 34, color: colors.text },
+  subtitle: { ...type.body, color: colors.textMuted, marginTop: 4, maxWidth: 300 },
 
   body: { paddingHorizontal: spacing.lg, marginTop: spacing.xl },
   step: { ...type.h2, fontSize: 17, color: colors.text, marginBottom: spacing.md },
@@ -198,7 +190,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     ...shadow.card,
   },
-  pickPrimary: { backgroundColor: colors.primary },
   pickIcon: {
     width: 48,
     height: 48,
@@ -207,16 +198,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  pickIconLight: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "rgba(255,255,255,0.16)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   pickLabel: { ...type.title, color: colors.text },
-  pickLabelLight: { ...type.title, color: colors.textOnDark },
 
   previewCard: { borderRadius: radius.lg, overflow: "hidden", backgroundColor: colors.surfaceMuted, ...shadow.card },
   preview: { width: "100%", aspectRatio: 1 },

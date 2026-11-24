@@ -170,6 +170,7 @@ export default function DiseaseResultScreen({ navigation, route }) {
   const keyText = treatment?.[keySection]?.[keyIndex];
 
   const headline = () => {
+    if (data.status === "not_leaf") return { title: t("diagnosis.notLeafTitle"), text: t("diagnosis.notLeafText") };
     if (data.status === "unclear_image") return { title: t("diagnosis.unclearTitle"), text: t("diagnosis.unclearText") };
     if (data.status === "not_confident")
       return { title: t("diagnosis.notConfidentTitle"), text: t("diagnosis.notConfidentText") };

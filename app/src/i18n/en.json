@@ -202,6 +202,8 @@
     "others": "Other possibilities",
     "notConfidentTitle": "Not sure about this one",
     "notConfidentText": "The model is not confident enough. Take the photo again, closer to a single leaf and in daylight.",
+    "notLeafTitle": "This does not look like a leaf",
+    "notLeafText": "Take a close photo of a single wheat, rice or cotton leaf, in daylight, and try again.",
     "unclearTitle": "The photo is too blurry",
     "unclearText": "Hold the phone steady, tap the leaf to focus, and try again.",
     "retake": "Take another photo",

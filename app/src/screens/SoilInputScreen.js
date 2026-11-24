@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -8,7 +7,7 @@ import Button from "../components/Button";
 import BackButton from "../components/BackButton";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
-import { colors, fonts, radius, shadow, spacing, type } from "../theme";
+import { colors, fonts, header as headerBand, radius, shadow, spacing, type } from "../theme";
 
 // unit + the range the model was trained on (ml/models/crop_recommender_v1.json); order = keyboard "next" order
 const FIELDS = [
@@ -111,22 +110,17 @@ export default function SoilInputScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <LinearGradient
-          colors={[colors.primary, colors.primaryDeep]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + spacing.lg }]}
-        >
-          <BackButton to="Home" style={styles.back} />
+        <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
+          <BackButton to="Home" dark style={styles.back} />
           <Text style={styles.title}>{t("soil.title")}</Text>
           <Text style={styles.subtitle}>{t("soil.subtitle")}</Text>
-        </LinearGradient>
+        </View>
 
         <View style={styles.body}>
           {GROUPS.map((group) => (
@@ -162,12 +156,12 @@ export default function SoilInputScreen({ navigation }) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
 
-  header: { paddingHorizontal: spacing.xl, paddingBottom: 52 },
+  header: headerBand,
   back: { marginBottom: spacing.lg },
-  title: { ...type.h1, color: colors.textOnDark },
-  subtitle: { ...type.body, fontSize: 14, color: colors.textOnDarkMuted, marginTop: 4, maxWidth: 320 },
+  title: { ...type.h1, fontSize: 28, lineHeight: 34, color: colors.text },
+  subtitle: { ...type.body, color: colors.textMuted, marginTop: 4, maxWidth: 320 },
 
-  body: { paddingHorizontal: spacing.lg, marginTop: -28 },
+  body: { paddingHorizontal: spacing.lg, marginTop: spacing.xl },
 
   card: {
     padding: spacing.lg,

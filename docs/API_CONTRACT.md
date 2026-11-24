@@ -115,6 +115,7 @@ prevents answers like "rice disease" for a wheat photo.
 | `ok` | Confident answer | Disease result + treatment |
 | `not_confident` | Top confidence below **60** | "Not sure — please retake the photo in good light" + `top3` |
 | `unclear_image` | Photo is too blurry to judge | "Photo is blurry — please retake" (`prediction` and `top3` are `null`) |
+| `not_leaf` | Photo is clearly an everyday object, not a leaf (see `docs/LEAF_CHECK.md`) | "This does not look like a leaf" (`prediction` and `top3` are `null`) |
 
 The 14 `label` keys:
 

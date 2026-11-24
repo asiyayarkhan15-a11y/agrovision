@@ -6,13 +6,24 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
 import { useSession } from "../session";
-import { colors, radius, shadow, spacing, type } from "../theme";
+import { colors, header as headerBand, radius, shadow, spacing, type } from "../theme";
 
 const CROPS = [
   { key: "wheat", diseases: 3, image: require("../../assets/images/crop_wheat.jpg") },
   { key: "rice", diseases: 5, image: require("../../assets/images/crop_rice.jpg") },
   { key: "cotton", diseases: 3, image: require("../../assets/images/crop_cotton.jpg") },
 ];
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+// "Tuesday, 24 November 2026", built by hand: Android's date formatting can drop the month name
+function formatDate(d) {
+  return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
 
 function greetingKey(hour) {
   if (hour < 12) return "home.morning";
@@ -48,26 +59,16 @@ export default function HomeScreen({ navigation }) {
   const now = new Date();
   const name = user?.name ? user.name.split(" ")[0] : t("home.guestName");
   const initial = (user?.name || user?.email || "F").charAt(0).toUpperCase();
-  // short form ("Tue, 24 Nov") so the name beside it has room
-  const date = now.toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
+  const date = formatDate(now);
 
   return (
     <View style={styles.fill}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
       >
-        <LinearGradient
-          colors={[colors.primary, colors.primaryDeep]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.header, { paddingTop: insets.top + spacing.lg }]}
-        >
+        <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>
           <View style={styles.headerRow}>
             <View style={styles.headerText}>
               <Text style={styles.greeting} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
@@ -76,23 +77,21 @@ export default function HomeScreen({ navigation }) {
               <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                 {name}
               </Text>
-            </View>
-            <View style={styles.headerSide}>
               <View style={styles.dateRow}>
-                <Feather name="calendar" size={17} color={colors.textOnDark} />
+                <Feather name="calendar" size={15} color={colors.primary} />
                 <Text style={styles.date}>{date}</Text>
               </View>
-              <Pressable
-                onPress={() => navigation.navigate("Profile")}
-                style={styles.avatar}
-                accessibilityRole="button"
-                accessibilityLabel={t("tabs.profile")}
-              >
-                <Text style={styles.avatarText}>{initial}</Text>
-              </Pressable>
             </View>
+            <Pressable
+              onPress={() => navigation.navigate("Profile")}
+              style={styles.avatar}
+              accessibilityRole="button"
+              accessibilityLabel={t("tabs.profile")}
+            >
+              <Text style={styles.avatarText}>{initial}</Text>
+            </Pressable>
           </View>
-        </LinearGradient>
+        </View>
 
         <View style={styles.body}>
           <ImageBackground
@@ -193,30 +192,27 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.background },
   pressed: { opacity: 0.9 },
 
-  header: { paddingHorizontal: spacing.xl, paddingBottom: 88 },
-  headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.lg },
+  header: headerBand,
+  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.lg },
   headerText: { flex: 1 },
-  greeting: { ...type.h2, fontSize: 23, lineHeight: 29, fontFamily: type.label.fontFamily, color: colors.textOnDark },
-  name: { ...type.h1, fontSize: 28, lineHeight: 34, color: colors.textOnDark, marginTop: 2 },
-  headerSide: { alignItems: "flex-end", gap: spacing.md },
-  dateRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  date: { ...type.title, fontSize: 17, lineHeight: 22, color: colors.textOnDark },
+  greeting: { ...type.h2, fontSize: 20, lineHeight: 26, fontFamily: type.label.fontFamily, color: colors.text },
+  name: { ...type.h1, fontSize: 30, lineHeight: 36, color: colors.text, marginTop: 2 },
+  dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: spacing.sm },
+  date: { ...type.label, fontSize: 15, lineHeight: 20, color: colors.textMuted },
   avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.glass,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { ...type.title, color: colors.textOnDark },
+  avatarText: { ...type.h2, fontSize: 20, color: colors.textOnDark },
 
   body: { paddingHorizontal: spacing.lg },
 
   hero: {
-    marginTop: -64,
+    marginTop: spacing.xl,
     minHeight: 184,
     padding: spacing.xl,
     borderRadius: radius.lg,
