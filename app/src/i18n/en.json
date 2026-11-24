@@ -59,7 +59,12 @@
     "recommendSub": "Based on your soil test",
     "tipsSub": "Sowing, irrigation, fertilizer and pests",
     "crops": "Crops we cover",
+    "cropsHint": "Tap a crop to see the diseases we detect",
     "diseases": "{{count}} diseases",
+    "diseasesWeDetect": "{{count}} diseases we detect",
+    "alsoHealthy": "AGROVision also tells you when the leaf is healthy.",
+    "scanCrop": "Scan a {{crop}} leaf",
+    "close": "Close",
     "tipTitle": "For the best result",
     "tipText": "Photograph a single leaf in daylight and let it fill most of the frame."
   },
@@ -173,6 +178,19 @@
     "wheat_leaf_rust": "Leaf rust",
     "wheat_septoria": "Septoria leaf blotch",
     "wheat_stripe_rust": "Stripe rust"
+  },
+  "diseaseInfo": {
+    "wheat_leaf_rust": "Small orange-brown spots scattered on the upper side of the leaf.",
+    "wheat_septoria": "Pale brown blotches between the veins with tiny black dots inside.",
+    "wheat_stripe_rust": "Yellow-orange spots in narrow stripes along the leaf veins.",
+    "rice_bacterial_leaf_blight": "Water-soaked yellow to orange stripes, often from the leaf tip.",
+    "rice_brown_spot": "Round brown spots with a grey centre and a reddish-brown edge.",
+    "rice_leaf_blast": "Diamond-shaped spots with grey-white centres and brown borders.",
+    "rice_leaf_scald": "Bands of light tan and dark brown starting at the leaf tip or edge.",
+    "rice_narrow_brown_spot": "Short, narrow brown lines running along the leaf veins.",
+    "cotton_bacterial_blight": "Angular, water-soaked spots between the veins with a brown border.",
+    "cotton_curl_virus": "Thick veins and leaves curling up or down, with small cups underneath.",
+    "cotton_fusarium_wilt": "Leaves wilt and turn yellow or brown from the top; stems are brown inside."
   },
   "scan": {
     "title": "Disease detection",

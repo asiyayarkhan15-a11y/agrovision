@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
@@ -20,11 +20,17 @@ const CROPS = [
 // the backend resizes to 224px anyway, so a smaller upload keeps it fast on a slow connection
 const PICKER_OPTIONS = { mediaTypes: ["images"], quality: 0.7, allowsEditing: true, aspect: [1, 1] };
 
-export default function ScanScreen({ navigation }) {
+export default function ScanScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const [crop, setCrop] = useState(null);
+  const [crop, setCrop] = useState(route.params?.crop ?? null);
   const [photo, setPhoto] = useState(null);
+
+  // Home's crop panel opens this tab with a crop already chosen
+  const requestedCrop = route.params?.crop;
+  useEffect(() => {
+    if (requestedCrop) setCrop(requestedCrop);
+  }, [requestedCrop]);
 
   const takePhoto = async () => {
     const permission = await ImagePicker.requestCameraPermissionsAsync();

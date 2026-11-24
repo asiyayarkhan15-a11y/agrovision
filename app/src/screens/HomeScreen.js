@@ -1,17 +1,32 @@
+import { useState } from "react";
 import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import CropDiseasesSheet from "../components/CropDiseasesSheet";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
 import { useSession } from "../session";
 import { colors, header as headerBand, radius, shadow, spacing, type } from "../theme";
 
+// labels are the disease model's classes (healthy left out), see docs/API_CONTRACT.md
 const CROPS = [
-  { key: "wheat", diseases: 3, image: require("../../assets/images/crop_wheat.jpg") },
-  { key: "rice", diseases: 5, image: require("../../assets/images/crop_rice.jpg") },
-  { key: "cotton", diseases: 3, image: require("../../assets/images/crop_cotton.jpg") },
+  {
+    key: "wheat",
+    image: require("../../assets/images/crop_wheat.jpg"),
+    labels: ["wheat_leaf_rust", "wheat_stripe_rust", "wheat_septoria"],
+  },
+  {
+    key: "rice",
+    image: require("../../assets/images/crop_rice.jpg"),
+    labels: ["rice_bacterial_leaf_blight", "rice_brown_spot", "rice_leaf_blast", "rice_leaf_scald", "rice_narrow_brown_spot"],
+  },
+  {
+    key: "cotton",
+    image: require("../../assets/images/crop_cotton.jpg"),
+    labels: ["cotton_bacterial_blight", "cotton_curl_virus", "cotton_fusarium_wilt"],
+  },
 ];
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -55,6 +70,12 @@ export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const { user } = useSession();
+  const [openCrop, setOpenCrop] = useState(null);
+
+  const scanCrop = (crop) => {
+    setOpenCrop(null);
+    navigation.navigate("Scan", { screen: "ScanLeaf", params: { crop } });
+  };
 
   const now = new Date();
   const name = user?.name ? user.name.split(" ")[0] : t("home.guestName");
@@ -146,6 +167,7 @@ export default function HomeScreen({ navigation }) {
           </View>
 
           <Text style={styles.sectionTitle}>{t("home.crops")}</Text>
+          <Text style={styles.sectionHint}>{t("home.cropsHint")}</Text>
         </View>
 
         <ScrollView
@@ -154,23 +176,28 @@ export default function HomeScreen({ navigation }) {
           contentContainerStyle={styles.cropList}
         >
           {CROPS.map((crop) => (
-            <ImageBackground
+            <Pressable
               key={crop.key}
-              source={crop.image}
-              style={styles.crop}
-              imageStyle={styles.cropImage}
-              resizeMode="cover"
+              onPress={() => setOpenCrop(crop)}
+              style={({ pressed }) => pressed && styles.pressed}
+              accessibilityRole="button"
+              accessibilityLabel={t(`crops.${crop.key}`)}
             >
-              <LinearGradient
-                colors={["rgba(6,28,17,0)", "rgba(6,28,17,0.85)"]}
-                locations={[0.35, 1]}
-                style={[StyleSheet.absoluteFill, styles.cropImage]}
-              />
-              <Text style={styles.cropName}>{t(`crops.${crop.key}`)}</Text>
-              <View style={styles.cropChip}>
-                <Text style={styles.cropChipText}>{t("home.diseases", { count: crop.diseases })}</Text>
-              </View>
-            </ImageBackground>
+              <ImageBackground source={crop.image} style={styles.crop} imageStyle={styles.cropImage} resizeMode="cover">
+                <LinearGradient
+                  colors={["rgba(6,28,17,0)", "rgba(6,28,17,0.85)"]}
+                  locations={[0.35, 1]}
+                  style={[StyleSheet.absoluteFill, styles.cropImage]}
+                />
+                <View style={styles.cropOpen}>
+                  <Feather name="chevron-up" size={14} color={colors.textOnDark} />
+                </View>
+                <Text style={styles.cropName}>{t(`crops.${crop.key}`)}</Text>
+                <View style={styles.cropChip}>
+                  <Text style={styles.cropChipText}>{t("home.diseases", { count: crop.labels.length })}</Text>
+                </View>
+              </ImageBackground>
+            </Pressable>
           ))}
         </ScrollView>
 
@@ -184,6 +211,8 @@ export default function HomeScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
+
+      <CropDiseasesSheet crop={openCrop} onClose={() => setOpenCrop(null)} onScan={scanCrop} />
     </View>
   );
 }
@@ -238,6 +267,7 @@ const styles = StyleSheet.create({
   heroButtonText: { ...type.label, color: colors.primary },
 
   sectionTitle: { ...type.h2, fontSize: 20, lineHeight: 26, color: colors.text, marginTop: spacing.xxl, marginBottom: spacing.md },
+  sectionHint: { ...type.caption, color: colors.textMuted, marginTop: -spacing.sm, marginBottom: spacing.md },
 
   actions: { borderRadius: radius.lg, backgroundColor: colors.surface, overflow: "hidden", ...shadow.card },
   action: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.lg },
@@ -258,6 +288,19 @@ const styles = StyleSheet.create({
   cropList: { paddingHorizontal: spacing.lg, gap: spacing.md },
   crop: { width: 140, height: 168, padding: spacing.md, justifyContent: "flex-end" },
   cropImage: { borderRadius: radius.md },
+  cropOpen: {
+    position: "absolute",
+    top: spacing.sm,
+    right: spacing.sm,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.glass,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   cropName: { ...type.title, fontSize: 16, color: colors.textOnDark },
   cropChip: { marginTop: 2 },
   cropChipText: { ...type.caption, fontSize: 12, color: colors.textOnDarkMuted },
