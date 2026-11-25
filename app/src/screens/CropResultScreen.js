@@ -5,15 +5,19 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { recommendCrop } from "../api/client";
+import { saveRecommendation } from "../api/history";
 import Button from "../components/Button";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
+import { useSession } from "../session";
 import { colors, radius, shadow, spacing, type } from "../theme";
 
 export default function CropResultScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const { soil } = route.params;
+  const { user } = useSession();
+  const canSave = Boolean(user && !user.isGuest);
 
   const [state, setState] = useState({ status: "loading" });
 
@@ -21,12 +25,15 @@ export default function CropResultScreen({ navigation, route }) {
     let active = true;
     setState({ status: "loading" });
     recommendCrop(soil)
-      .then((data) => active && setState({ status: "done", data }))
+      .then((data) => {
+        if (canSave) saveRecommendation(soil, data);
+        if (active) setState({ status: "done", data });
+      })
       .catch((error) => active && setState({ status: "error", error }));
     return () => {
       active = false;
     };
-  }, [soil]);
+  }, [soil, canSave]);
 
   useEffect(load, [load]);
 

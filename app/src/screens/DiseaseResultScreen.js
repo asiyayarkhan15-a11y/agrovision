@@ -5,9 +5,11 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { detectDisease } from "../api/client";
+import { saveScan } from "../api/history";
 import Button from "../components/Button";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { useLanguage } from "../i18n";
+import { useSession } from "../session";
 import { colors, radius, shadow, spacing, type } from "../theme";
 
 // status -> how the result card looks
@@ -142,7 +144,9 @@ function HealthyTips() {
 export default function DiseaseResultScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const { photo, crop } = route.params;
+    const { photo, crop } = route.params;
+  const { user } = useSession();
+  const canSave = Boolean(user && !user.isGuest); // guests have no account to save to
 
   const [state, setState] = useState({ status: "loading" });
 
@@ -150,12 +154,15 @@ export default function DiseaseResultScreen({ navigation, route }) {
     let active = true;
     setState({ status: "loading" });
     detectDisease(photo, crop)
-      .then((data) => active && setState({ status: "done", data }))
+      .then((data) => {
+        if (canSave) saveScan(crop, data);
+        if (active) setState({ status: "done", data });
+      })
       .catch((error) => active && setState({ status: "error", error }));
     return () => {
       active = false;
     };
-  }, [photo, crop]);
+  }, [photo, crop, canSave]);
 
   useEffect(load, [load]);
 

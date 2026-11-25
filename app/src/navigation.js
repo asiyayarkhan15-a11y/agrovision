@@ -7,6 +7,7 @@ import TabBar from "./components/TabBar";
 import AuthScreen from "./screens/AuthScreen";
 import CropResultScreen from "./screens/CropResultScreen";
 import DiseaseResultScreen from "./screens/DiseaseResultScreen";
+import HistoryScreen from "./screens/HistoryScreen";
 import HomeScreen from "./screens/HomeScreen";
 import ScanScreen from "./screens/ScanScreen";
 import SoilInputScreen from "./screens/SoilInputScreen";
@@ -68,6 +69,7 @@ export default function Navigation() {
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="Auth" component={AuthScreen} options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="Main" component={MainTabs} options={{ animation: "fade" }} />
+                <Stack.Screen name="History" component={HistoryScreen} options={{ animation: "slide_from_right" }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

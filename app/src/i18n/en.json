@@ -107,6 +107,8 @@
   },
   "profile": {
     "title": "Profile",
+        "history": "My history",
+    "historySub": "Your saved leaf scans and crop advice",
     "guest": "Guest farmer",
     "guestSub": "Not signed in",
     "about": "About AGROVision",
@@ -122,6 +124,23 @@
     "serverFail": "Could not reach the server. Check the backend is running and the phone is on the same Wi-Fi.",
     "serverTesting": "Testing…",
     "serverHint": "Example: http://192.168.1.5:5000"
+  },
+    "history": {
+    "title": "My history",
+    "subtitle": "Saved on your account",
+    "tabScans": "Leaf scans",
+    "tabCrops": "Crop advice",
+    "notLeaf": "Not a leaf",
+    "unclear": "Photo too blurry",
+    "notSure": "Not sure",
+    "confidence": "{{value}}% confidence",
+    "also": "Also: {{crops}}",
+    "emptyScans": "No leaf scans yet. Scan a leaf and it will appear here.",
+    "emptyCrops": "No crop recommendations yet.",
+    "guestTitle": "Log in to keep a history",
+    "guestText": "Guests can use every feature, but scans are only saved for farmers with an account.",
+    "errorTitle": "Could not load your history",
+    "retry": "Try again"
   },
   "soil": {
     "title": "Crop recommendation",

@@ -144,7 +144,20 @@ export default function ProfileScreen({ navigation }) {
         </View>
       </View>
 
-      <View style={styles.group}>
+            <View style={styles.group}>
+        <Pressable onPress={() => navigation.navigate("History")} style={styles.row} accessibilityRole="button">
+          <View style={styles.rowIcon}>
+            <Feather name="clock" size={18} color={colors.primary} />
+          </View>
+          <View style={styles.rowTextBlock}>
+            <Text style={styles.rowLabel}>{t("profile.history")}</Text>
+            <Text style={styles.rowSub}>{t("profile.historySub")}</Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={colors.textMuted} />
+        </Pressable>
+
+        <View style={styles.separator} />
+
         <ServerRow />
 
         <View style={styles.separator} />
