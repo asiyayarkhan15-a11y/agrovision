@@ -46,19 +46,24 @@ the crop the farmer selected.
 **Method: a linear probe on CLIP image vectors.** The same CLIP vector of the photo goes into a small
 logistic regression with 4 classes: wheat, rice, cotton, other plant (`ml/models/leaf_check_crops.json`,
 42 KB, trained by `ml/scripts/train_crop_check.py`). Training data: our own crop photos (909 wheat,
-2,631 rice, 1,712 cotton) and 1,568 PlantDoc field photos of 27 other plant classes (apple, corn, grape,
+2,631 rice close-ups + 1,308 rice field photos, 1,712 cotton) and 1,568 PlantDoc field photos of 27 other
+plant classes (apple, corn, grape,
 pepper, potato, soybean, squash, strawberry, tomato ...). The selected crop's probability must be
 **20% or more**, otherwise the API answers `status: "wrong_crop"` ("This does not look like a wheat leaf").
 Wheat and rice count together, because the two narrow cereal leaves look alike.
 
-Held-out test (photos not used for training: 20% of the crop photos, the PlantDoc *test* folder, 8 phone photos):
+Held-out test (photos not used for training: 20% of the crop photos, the PlantDoc *test* folder, the rice
+field *test* folder):
 
 | Selected crop | Own photos rejected | Other plants blocked |
 |---|---|---|
-| Wheat | 0 / 183 | 188 / 191 (98%) |
-| Rice | 0 / 529 | 188 / 191 (98%) |
-| Cotton | 2 / 345 (0.6%) | 161 / 191 (84%) |
-| 8 own phone photos | all pass (crop score 0.80–1.00) | |
+| Wheat | 0 / 182 | 188 / 191 (98%) |
+| Rice (close-ups) | 0 / 526 | 188 / 191 (98%) |
+| Rice (field photos) | 0 / 238 | |
+| Cotton | 1 / 343 (0.3%) | 163 / 191 (85%) |
+
+A first version trained without the rice field photos rejected 4% of real rice field photos (52 of
+1,308) as "wrong crop"; adding them fixed this.
 
 The final model was then retrained on all photos. Duplicates inside the crop datasets may make the
 "own photos rejected" figures slightly optimistic.

@@ -6,7 +6,7 @@ Run from C:\\agrovision with the backend venv (about 0.2 s per photo on a laptop
 
     backend\\venv\\Scripts\\python ml\\scripts\\train_crop_check.py ^
         --wheat data\\raw\\wheat_leafrust <kaggle wheat-plant-diseases photos> ^
-        --rice data\\raw\\rice ^
+        --rice data\\raw\\rice <RiceLeafAnnotatedDataset (Kaggle hadiurrahmannabil, rice field photos)> ^
         --cotton data\\raw\\cotton ^
         --other <PlantDoc-Dataset\\train> <PlantDoc-Dataset\\test>
 

@@ -29,6 +29,8 @@ CROP_MODEL = "crop_recommender_v1"
 
 IMG_SIZE = 224
 CONFIDENCE_THRESHOLD = float(os.environ.get("CONFIDENCE_THRESHOLD", 60))
+# rice answers come from two models averaged; at 60, 94% of shown rice diagnoses were right (docs/RICE_MODEL.md)
+RICE_CONFIDENCE_THRESHOLD = float(os.environ.get("RICE_CONFIDENCE_THRESHOLD", 60))
 # measured on the training photos: 99% of sharp photos score above 12.7, heavy blur never above 4.8
 BLUR_THRESHOLD = float(os.environ.get("BLUR_THRESHOLD", 5))
 # leaf check (CLIP, see leaf_check.py): below this leaf score the photo is rejected before diagnosis,
@@ -140,7 +142,7 @@ def detect_disease():
         pass   # a broken EXIF block: use the photo as it is rather than fail
     image = image.convert("RGB")
 
-    leaf, crop_match = leaf_check.check(image, crop)
+    leaf, crop_match, clip_vector = leaf_check.check(image, crop)
     if leaf < LEAF_THRESHOLD:
         return jsonify({"status": "not_leaf", "crop": crop, "prediction": None,
                         "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
@@ -160,12 +162,17 @@ def detect_disease():
     # only compare the diseases of the crop the farmer selected
     candidates = [i for i, label in enumerate(DISEASE_LABELS) if crop is None or label.startswith(crop + "_")]
     scores = probs[candidates] / probs[candidates].sum() * 100
+    if crop == "rice":
+        # average with the rice helper model: 63.9% -> 71.7% on rice field photos (docs/RICE_MODEL.md)
+        helper = leaf_check.rice_probabilities(clip_vector)
+        scores = (scores + np.array([helper[DISEASE_LABELS[i]] * 100 for i in candidates])) / 2
     order = np.argsort(scores)[::-1]
     top3 = [{"label": DISEASE_LABELS[candidates[i]], "confidence": round(float(scores[i]), 1)} for i in order[:3]]
 
     best = top3[0]
+    threshold = RICE_CONFIDENCE_THRESHOLD if crop == "rice" else CONFIDENCE_THRESHOLD
     return jsonify({
-        "status": "ok" if best["confidence"] >= CONFIDENCE_THRESHOLD else "not_confident",
+        "status": "ok" if best["confidence"] >= threshold else "not_confident",
         "crop": crop or best["label"].split("_")[0],
         "prediction": {
             "label": best["label"],
@@ -174,8 +181,8 @@ def detect_disease():
         },
         "top3": top3,
         # only for a confident, unhealthy result: healthy leaves need no treatment
-        "treatment": TREATMENTS.get(best["label"]) if best["confidence"] >= CONFIDENCE_THRESHOLD else None,
-        "model_version": DISEASE_MODEL,
+        "treatment": TREATMENTS.get(best["label"]) if best["confidence"] >= threshold else None,
+        "model_version": f"{DISEASE_MODEL}+rice_probe" if crop == "rice" else DISEASE_MODEL,
     })
 
 

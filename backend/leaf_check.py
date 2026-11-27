@@ -52,6 +52,10 @@ _crop_classes = _crops["classes"]
 _crop_coef = np.array(_crops["coef"], dtype=np.float32)
 _crop_bias = np.array(_crops["intercept"], dtype=np.float32)
 CEREALS = ("wheat", "rice")
+# rice helper: 6 rice classes, trained by ml/scripts/train_rice_probe.py on field photos (docs/RICE_MODEL.md)
+_rice = json.loads((MODELS / "rice_probe.json").read_text())
+_rice_coef = np.array(_rice["coef"], dtype=np.float32)
+_rice_bias = np.array(_rice["intercept"], dtype=np.float32)
 
 
 def _pixels(image):
@@ -70,9 +74,15 @@ def _softmax(logits):
     return p / p.sum()
 
 
+def rice_probabilities(vector):
+    """Rice helper model (logistic regression on the CLIP vector, field photos): {label: probability}."""
+    q = _softmax(_rice_coef @ vector + _rice_bias)
+    return dict(zip(_rice["classes"], q.tolist()))
+
+
 def check(image, crop=None, log=True):
     """
-    Returns (leaf score, crop score), both in percent.
+    Returns (leaf score, crop score, CLIP vector); the scores are in percent.
     leaf score: share of CLIP's belief on the leaf descriptions.
     crop score: the crop classifier's probability that the leaf is the selected crop rather than another
     plant (tomato, potato ...). Wheat and rice count together: the two narrow cereal leaves look alike.
@@ -97,4 +107,4 @@ def check(image, crop=None, log=True):
             plant = ", ".join(f"{c} {q[i] * 100:.0f}%" for i, c in enumerate(_crop_classes))
             line += f" | {crop} score {crop_score:.1f}% ({plant})"
         print(line, flush=True)
-    return leaf, crop_score
+    return leaf, crop_score, v
