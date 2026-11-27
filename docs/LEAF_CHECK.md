@@ -40,26 +40,33 @@ Extra time per scan: about 0.2–0.5 s on the laptop CPU.
 ## Crop check: is it the crop the farmer selected?
 
 A tomato leaf is a leaf, so it passes the leaf check; with wheat selected the disease model then has to
-answer with a wheat class ("healthy wheat", "leaf rust"). The same CLIP vector is therefore compared with
-plant descriptions: 4 each for wheat, rice and cotton, and 19 for other plants (tomato, potato, maize,
-apple, grape, pepper, soybean, mango, citrus, flower, tree, grass ...). With **wheat or rice** selected,
-the share on the wheat and rice descriptions must be **20% or more**, otherwise the API answers
-`status: "wrong_crop"` ("This does not look like a wheat leaf").
+answer with a wheat class ("healthy wheat", "leaf rust"). A second check therefore asks whether the leaf is
+the crop the farmer selected.
 
-| Photos | Result |
-|---|---|
-| 3,540 own wheat and rice photos | 9 rejected (0.25%, all dataset close-ups) |
-| 8 own phone photos | all pass (wheat/rice score 72–93) |
-| 54 tomato leaves (PlantDoc), tested as wheat/rice | 49 rejected (91%) |
-| Other PlantDoc plants (potato, apple, pepper, grape ...) | most rejected |
-| Corn (maize) leaves | not rejected: also a narrow cereal leaf |
+**Method: a linear probe on CLIP image vectors.** The same CLIP vector of the photo goes into a small
+logistic regression with 4 classes: wheat, rice, cotton, other plant (`ml/models/leaf_check_crops.json`,
+42 KB, trained by `ml/scripts/train_crop_check.py`). Training data: our own crop photos (909 wheat,
+2,631 rice, 1,712 cotton) and 1,568 PlantDoc field photos of 27 other plant classes (apple, corn, grape,
+pepper, potato, soybean, squash, strawberry, tomato ...). The selected crop's probability must be
+**20% or more**, otherwise the API answers `status: "wrong_crop"` ("This does not look like a wheat leaf").
+Wheat and rice count together, because the two narrow cereal leaves look alike.
 
-Design choices, from the measurements:
+Held-out test (photos not used for training: 20% of the crop photos, the PlantDoc *test* folder, 8 phone photos):
 
-- **Wheat and rice count together.** CLIP cannot tell a wheat leaf from a rice leaf reliably; checking
-  them separately would reject up to 190 real rice photos.
-- **Cotton is not checked.** CLIP recognises cotton poorly (a real cotton curl virus photo scored 2.7%
-  "cotton"); any threshold that rejects tomato would also reject hundreds of real cotton photos.
+| Selected crop | Own photos rejected | Other plants blocked |
+|---|---|---|
+| Wheat | 0 / 183 | 188 / 191 (98%) |
+| Rice | 0 / 529 | 188 / 191 (98%) |
+| Cotton | 2 / 345 (0.6%) | 161 / 191 (84%) |
+| 8 own phone photos | all pass (crop score 0.80–1.00) | |
+
+The final model was then retrained on all photos. Duplicates inside the crop datasets may make the
+"own photos rejected" figures slightly optimistic.
+
+**Tried first: text descriptions only (zero-shot).** Comparing the photo with written plant descriptions
+("a photo of a cotton leaf", "a photo of a tomato leaf" ...) blocked 85% of other plants for wheat/rice,
+but did not work for cotton: a real cotton curl virus photo scored 2.7% "cotton", so any threshold that
+blocked tomato also blocked hundreds of real cotton photos. Training on our own photos fixed this.
 
 Threshold without code changes: `CROP_THRESHOLD` environment variable.
 
@@ -73,8 +80,9 @@ Threshold without code changes: `CROP_THRESHOLD` environment variable.
 
 ## Limits and future work
 
-- A photo that really shows plants (a garden, a flower wallpaper) passes the leaf check. With wheat or rice
-  selected the crop check usually stops it; with cotton selected it goes to the disease model.
-- Corn leaves pass as wheat/rice, and other broad leaves (tomato, potato) pass when cotton is selected.
+- A photo that really shows plants (a garden, a flower wallpaper) passes the leaf check; the crop check
+  usually stops it.
+- The crop check knows only the 27 other plant classes in PlantDoc. Plants it has never seen (for example
+  mango or sugarcane) may still pass, and about 1 in 6 other broad leaves passes as cotton.
 - The threshold can be changed without code changes: `LEAF_THRESHOLD` environment variable.
 - Future work: a v4 disease model trained with a 15th "not a leaf" class, small enough to run on the phone.

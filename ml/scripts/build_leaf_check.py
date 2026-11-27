@@ -60,49 +60,6 @@ OTHER = [
     "an abstract pattern",
 ]
 
-# crop check: which plant is it? A photo must match the crop the farmer selected (see docs/LEAF_CHECK.md)
-CROPS = {
-    "wheat": [
-        "a photo of a wheat leaf",
-        "a photo of wheat plants in a field",
-        "a close-up of a wheat leaf with rust",
-        "a photo of a long narrow wheat leaf",
-    ],
-    "rice": [
-        "a photo of a rice leaf",
-        "a photo of rice plants in a paddy field",
-        "a close-up of a rice leaf with brown spots",
-        "a photo of a long narrow rice leaf",
-    ],
-    "cotton": [
-        "a photo of a cotton leaf",
-        "a photo of cotton plants in a field",
-        "a close-up of a diseased cotton leaf",
-        "a photo of a broad lobed cotton leaf",
-    ],
-}
-OTHER_PLANTS = [
-    "a photo of a tomato leaf",
-    "a photo of a tomato plant",
-    "a photo of a potato leaf",
-    "a photo of a maize leaf",
-    "a photo of an apple leaf",
-    "a photo of a grape leaf",
-    "a photo of a pepper plant leaf",
-    "a photo of a strawberry leaf",
-    "a photo of a soybean leaf",
-    "a photo of a squash leaf",
-    "a photo of a cherry or peach leaf",
-    "a photo of a blueberry or raspberry leaf",
-    "a photo of a mango leaf",
-    "a photo of a citrus leaf",
-    "a photo of a banana leaf",
-    "a photo of a flower",
-    "a photo of a tree leaf",
-    "a photo of a houseplant",
-    "a photo of grass on a lawn",
-]
-
 
 def fetch(name, target):
     if not target.exists():
@@ -118,28 +75,15 @@ def main():
     text = ort.InferenceSession(str(fetch("onnx/text_model_quantized.onnx", cache / "text_model_quantized.onnx")),
                                 providers=["CPUExecutionProvider"])
 
-    def embed(prompts):
-        vectors = []
-        for prompt in prompts:
-            ids = np.array([tokenizer.encode(prompt).ids], dtype=np.int64)
-            v = text.run(None, {"input_ids": ids})[0][0]
-            vectors.append((v / np.linalg.norm(v)).round(6).tolist())
-        return vectors
-
-    # plant descriptions in one list; plant_owner says which crop each belongs to ("" = another plant)
-    plants = [p for c in CROPS.values() for p in c] + OTHER_PLANTS
-    owner = [c for c, ps in CROPS.items() for _ in ps] + [""] * len(OTHER_PLANTS)
+    vectors = []
+    for prompt in LEAF + OTHER:
+        ids = np.array([tokenizer.encode(prompt).ids], dtype=np.int64)
+        v = text.run(None, {"input_ids": ids})[0][0]
+        vectors.append((v / np.linalg.norm(v)).round(6).tolist())
 
     out = MODELS / "leaf_check_clip.json"
-    out.write_text(json.dumps({
-        "leaf": LEAF,
-        "other": OTHER,
-        "text_embeds": embed(LEAF + OTHER),
-        "plants": plants,
-        "plant_owner": owner,
-        "plant_embeds": embed(plants),
-    }))
-    print(f"wrote {out} ({len(LEAF)} leaf + {len(OTHER)} other + {len(plants)} plant descriptions)")
+    out.write_text(json.dumps({"leaf": LEAF, "other": OTHER, "text_embeds": vectors}))
+    print(f"wrote {out} ({len(LEAF)} leaf + {len(OTHER)} other descriptions)")
 
 
 if __name__ == "__main__":

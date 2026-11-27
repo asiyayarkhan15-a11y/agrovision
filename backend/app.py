@@ -34,7 +34,7 @@ BLUR_THRESHOLD = float(os.environ.get("BLUR_THRESHOLD", 5))
 # leaf check (CLIP, see leaf_check.py): below this leaf score the photo is rejected before diagnosis,
 # because the disease model alone gives one of its 14 answers for any photo, even a shoe
 LEAF_THRESHOLD = float(os.environ.get("LEAF_THRESHOLD", 40))
-# crop check (wheat and rice only): below this the leaf looks like another plant, e.g. tomato with wheat selected
+# crop check: below this the leaf looks like another plant than the selected crop, e.g. tomato with wheat selected
 CROP_THRESHOLD = float(os.environ.get("CROP_THRESHOLD", 20))
 MIN_CROP_CONFIDENCE = 10
 MAX_RECOMMENDATIONS = 3

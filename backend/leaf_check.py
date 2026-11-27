@@ -45,8 +45,12 @@ _prompts = json.loads((MODELS / "leaf_check_clip.json").read_text())
 _text = np.array(_prompts["text_embeds"], dtype=np.float32)
 _n_leaf = len(_prompts["leaf"])
 _names = _prompts["leaf"] + _prompts["other"]
-_plant_text = np.array(_prompts["plant_embeds"], dtype=np.float32)
-_plant_owner = np.array(_prompts["plant_owner"])
+# crop check: logistic regression on CLIP image vectors (wheat / rice / cotton / other plant),
+# trained by ml/scripts/train_crop_check.py on our crop photos and PlantDoc photos of other plants
+_crops = json.loads((MODELS / "leaf_check_crops.json").read_text())
+_crop_classes = _crops["classes"]
+_crop_coef = np.array(_crops["coef"], dtype=np.float32)
+_crop_bias = np.array(_crops["intercept"], dtype=np.float32)
 CEREALS = ("wheat", "rice")
 
 
@@ -70,9 +74,9 @@ def check(image, crop=None, log=True):
     """
     Returns (leaf score, crop score), both in percent.
     leaf score: share of CLIP's belief on the leaf descriptions.
-    crop score: share on the selected crop's plant descriptions, against other plants (tomato, potato ...).
-    Wheat and rice count together: CLIP cannot tell one narrow cereal leaf from the other. Cotton is not
-    checked (None): CLIP recognises cotton leaves too poorly to reject other broad leaves safely.
+    crop score: the crop classifier's probability that the leaf is the selected crop rather than another
+    plant (tomato, potato ...). Wheat and rice count together: the two narrow cereal leaves look alike.
+    None when no crop was selected.
     """
     v = _session.run(None, {"pixel_values": _pixels(image)})[0][0]
     v = v / np.linalg.norm(v)
@@ -80,16 +84,17 @@ def check(image, crop=None, log=True):
     p = _softmax(LOGIT_SCALE * (_text @ v))
     leaf = float(p[:_n_leaf].sum() * 100)
 
-    crop_score, best_plant = None, None
-    if crop in CEREALS:
-        q = _softmax(LOGIT_SCALE * (_plant_text @ v))
-        crop_score = float(q[np.isin(_plant_owner, CEREALS)].sum() * 100)
-        best_plant = _prompts["plants"][int(q.argmax())]
+    crop_score, q = None, None
+    if crop:
+        q = _softmax(_crop_coef @ v + _crop_bias)
+        accepted = CEREALS if crop in CEREALS else (crop,)
+        crop_score = float(sum(q[_crop_classes.index(c)] for c in accepted) * 100)
 
     if log:
         best = int(p.argmax())
         line = f'[leaf check] leaf score {leaf:.1f}% | best match: "{_names[best]}" {p[best] * 100:.0f}%'
-        if crop_score is not None:
-            line += f' | wheat/rice score {crop_score:.1f}% (plant: "{best_plant}")'
+        if q is not None:
+            plant = ", ".join(f"{c} {q[i] * 100:.0f}%" for i, c in enumerate(_crop_classes))
+            line += f" | {crop} score {crop_score:.1f}% ({plant})"
         print(line, flush=True)
     return leaf, crop_score
