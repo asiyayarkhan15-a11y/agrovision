@@ -28,6 +28,7 @@ function formatDate(iso) {
 
 function scanTitle(scan, t) {
   if (scan.status === "not_leaf") return t("history.notLeaf");
+  if (scan.status === "wrong_crop") return t("history.wrongCrop");
   if (scan.status === "unclear_image") return t("history.unclear");
   if (scan.status === "not_confident") return t("history.notSure");
   return t(`diseases.${scan.disease}`);

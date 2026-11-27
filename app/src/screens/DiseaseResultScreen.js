@@ -178,6 +178,10 @@ export default function DiseaseResultScreen({ navigation, route }) {
 
   const headline = () => {
     if (data.status === "not_leaf") return { title: t("diagnosis.notLeafTitle"), text: t("diagnosis.notLeafText") };
+    if (data.status === "wrong_crop") {
+      const name = t(`crops.${crop}`);
+      return { title: t("diagnosis.wrongCropTitle", { crop: name }), text: t("diagnosis.wrongCropText", { crop: name }) };
+    }
     if (data.status === "unclear_image") return { title: t("diagnosis.unclearTitle"), text: t("diagnosis.unclearText") };
     if (data.status === "not_confident")
       return { title: t("diagnosis.notConfidentTitle"), text: t("diagnosis.notConfidentText") };

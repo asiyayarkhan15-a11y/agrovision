@@ -20,7 +20,7 @@ from flask_cors import CORS
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import HTTPException
 
-from leaf_check import leaf_score
+import leaf_check
 
 MODELS = Path(__file__).resolve().parents[1] / "ml" / "models"
 DATA = Path(__file__).resolve().parent / "data"
@@ -34,6 +34,8 @@ BLUR_THRESHOLD = float(os.environ.get("BLUR_THRESHOLD", 5))
 # leaf check (CLIP, see leaf_check.py): below this leaf score the photo is rejected before diagnosis,
 # because the disease model alone gives one of its 14 answers for any photo, even a shoe
 LEAF_THRESHOLD = float(os.environ.get("LEAF_THRESHOLD", 40))
+# crop check (wheat and rice only): below this the leaf looks like another plant, e.g. tomato with wheat selected
+CROP_THRESHOLD = float(os.environ.get("CROP_THRESHOLD", 20))
 MIN_CROP_CONFIDENCE = 10
 MAX_RECOMMENDATIONS = 3
 DISEASE_CROPS = ("wheat", "rice", "cotton")
@@ -138,8 +140,12 @@ def detect_disease():
         pass   # a broken EXIF block: use the photo as it is rather than fail
     image = image.convert("RGB")
 
-    if leaf_score(image) < LEAF_THRESHOLD:
+    leaf, crop_match = leaf_check.check(image, crop)
+    if leaf < LEAF_THRESHOLD:
         return jsonify({"status": "not_leaf", "crop": crop, "prediction": None,
+                        "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
+    if crop_match is not None and crop_match < CROP_THRESHOLD:
+        return jsonify({"status": "wrong_crop", "crop": crop, "prediction": None,
                         "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
 
     if blur_score(image) < BLUR_THRESHOLD:
