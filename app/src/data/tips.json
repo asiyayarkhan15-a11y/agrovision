@@ -1,0 +1,142 @@
+{
+  "wheat": {
+    "season": "Rabi (winter) crop",
+    "sections": [
+      {
+        "key": "sowing",
+        "tips": [
+          "Finish wheat sowing by 30 November.",
+          "Use 40 to 50 kg of seed per acre when sowing by 30 November, and make sure germination is at least 85%."
+        ]
+      },
+      {
+        "key": "fertilizer",
+        "tips": [
+          "Get your soil tested at the district soil and water testing lab, and use fertilizer in line with the result.",
+          "Apply all the phosphorus and potash and one third of the nitrogen at sowing, placed in bands with a drill.",
+          "Give the rest of the nitrogen in 2 or 3 equal doses.",
+          "Use zinc sulphate 33% at 6 kg and boric acid 17% at 2.5 kg per acre. If zinc sulphate was used on the previous crop, skip it for wheat."
+        ]
+      },
+      {
+        "key": "irrigation",
+        "tips": [
+          "Adjust the gap between irrigations to the weather. On sandy soil, irrigate more often.",
+          "If canal water is short, use other sources such as a tubewell, and use the water efficiently.",
+          "Remove weeds by hoeing to keep moisture in the soil."
+        ]
+      },
+      {
+        "key": "heat",
+        "tips": [
+          "In drought or heat, spray a 2% solution of urea or potassium nitrate at 100 to 120 litres per acre, and repeat after 7 days."
+        ]
+      },
+      {
+        "key": "pests",
+        "tips": [
+          "Inspect the crop regularly.",
+          "For rust, spray fungicide only on the affected patches, after talking to local agriculture experts."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "name": "Agriculture Department Punjab: fertilizer recommendations for wheat (2022)",
+        "url": "https://punjab.gov.pk/node/5127"
+      },
+      {
+        "name": "Agriculture Department Punjab: wheat management during drought (Business Recorder, 2025)",
+        "url": "https://www.brecorder.com/news/40345842"
+      }
+    ]
+  },
+  "rice": {
+    "season": "Kharif (summer) crop",
+    "sections": [
+      {
+        "key": "sowing",
+        "tips": [
+          "Transplant 2 to 3 seedlings per hill, using 15 to 21 day old seedlings.",
+          "Space the hills 20 × 20 cm apart. Closer spacing helps where weed control is poor."
+        ]
+      },
+      {
+        "key": "irrigation",
+        "tips": [
+          "Save water with alternate wetting and drying: 1 to 2 weeks after transplanting, let the water drop to 15 cm below the soil surface, then flood again to 5 cm.",
+          "Keep the field flooded from one week before to one week after flowering.",
+          "If there are many weeds, wait 2 to 3 weeks before starting wetting and drying, so the standing water keeps weeds down.",
+          "Drain the field 7 to 10 days before harvest."
+        ]
+      },
+      {
+        "key": "fertilizer",
+        "tips": [
+          "Split the nitrogen into two or more doses. Heavy nitrogen at one time makes blast worse.",
+          "Use balanced nutrients and make sure potassium is enough, as shortage makes leaf diseases worse."
+        ]
+      },
+      {
+        "key": "pests",
+        "tips": [
+          "Look for stem borer damage: a dried central shoot (deadheart) on young plants, or empty white panicles (whiteheads) later.",
+          "Stem borers can attack at any stage, from seedling to maturity, so check the field regularly and ask your extension officer before spraying."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "name": "IRRI Rice Knowledge Bank: transplanting, water management, stem borer",
+        "url": "http://www.knowledgebank.irri.org/step-by-step-production/growth/water-management"
+      }
+    ]
+  },
+  "cotton": {
+    "season": "Kharif (summer) crop",
+    "sections": [
+      {
+        "key": "sowing",
+        "tips": [
+          "Choose approved triple-gene varieties from reputable institutions for better resistance to pink bollworm.",
+          "Laser-level the field and sow on ridges for better use of water and fertilizer.",
+          "Do not sow next to okra or brinjal, which also host cotton pests."
+        ]
+      },
+      {
+        "key": "irrigation",
+        "tips": [
+          "Irrigate according to the crop's needs and the weather, and never let the crop go into water stress."
+        ]
+      },
+      {
+        "key": "fertilizer",
+        "tips": [
+          "Give nitrogen according to the crop's needs.",
+          "Keep nitrogen, potassium and micronutrients balanced during fruiting. Imbalance makes the plant shed its fruit."
+        ]
+      },
+      {
+        "key": "pests",
+        "tips": [
+          "Scout the field regularly, and spray for whitefly only when it reaches the economic threshold.",
+          "Put up 15 to 20 sticky traps per acre at least 15 to 20 days before the expected attack, and replace them every 15 days.",
+          "Release 20 Chrysoperla bio-cards per acre, available from the Agriculture Department's biological labs.",
+          "Also check nearby brinjal, okra, chilli, mung bean, cucumber and pumpkin, which carry whitefly.",
+          "Do not repeat pesticides of the same chemistry. Spray in the evening with a power sprayer and hollow cone nozzles.",
+          "After harvest, destroy the stalks and crop residue to break the pink bollworm cycle."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "name": "Agriculture Department Punjab: whitefly control in cotton (Business Recorder, 2025)",
+        "url": "https://www.brecorder.com/news/40369293"
+      },
+      {
+        "name": "Early cotton: scientific cultivation (Business Recorder, 2026)",
+        "url": "https://www.brecorder.com/news/40409770"
+      }
+    ]
+  }
+}
