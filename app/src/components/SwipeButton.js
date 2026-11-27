@@ -95,7 +95,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingLeft: KNOB,
   },
-  label: { ...type.title, fontSize: 18, lineHeight: 24, color: colors.textOnDark },
+  // same bold font as the AGROVision title on the welcome screen
+  label: { ...type.title, fontFamily: type.display.fontFamily, fontSize: 18, lineHeight: 24, color: colors.textOnDark },
   chevrons: { position: "absolute", right: 22 },
   knob: {
     position: "absolute",

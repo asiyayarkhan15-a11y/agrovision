@@ -29,10 +29,6 @@ export default function WelcomeScreen({ navigation }) {
         </View>
 
         <View style={styles.center}>
-          <View style={styles.eyebrow}>
-            <View style={styles.eyebrowDot} />
-            <Text style={styles.eyebrowText}>{t("welcome.eyebrow")}</Text>
-          </View>
           <Text style={styles.titleLine}>{t("welcome.titleLine")}</Text>
           <Text style={styles.title}>{t("welcome.brand")}</Text>
           <Text style={styles.subtitle}>{t("welcome.subtitle")}</Text>
@@ -61,19 +57,6 @@ const styles = StyleSheet.create({
   },
   brand: { ...type.h1, fontSize: 26, lineHeight: 32, color: colors.textOnDark, letterSpacing: 0.3 },
 
-  eyebrow: {
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: radius.pill,
-    backgroundColor: colors.glass,
-    marginBottom: spacing.lg,
-  },
-  eyebrowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
-  eyebrowText: { ...type.overline, color: colors.textOnDark },
   // both title lines use the same bold font; only the size differs
   titleLine: { ...type.display, fontSize: 38, lineHeight: 44, color: colors.textOnDark, textAlign: "center" },
   title: { ...type.display, fontSize: 48, lineHeight: 56, color: colors.textOnDark, textAlign: "center" },
