@@ -31,6 +31,7 @@ IMG_SIZE = 224
 CONFIDENCE_THRESHOLD = float(os.environ.get("CONFIDENCE_THRESHOLD", 60))
 # rice answers come from two models averaged; at 60, 94% of shown rice diagnoses were right (docs/RICE_MODEL.md)
 RICE_CONFIDENCE_THRESHOLD = float(os.environ.get("RICE_CONFIDENCE_THRESHOLD", 60))
+RICE_HELPER_WEIGHT = 0.75  # share of the CLIP rice helper in the rice answer; the rest is v3
 # measured on the training photos: 99% of sharp photos score above 12.7, heavy blur never above 4.8
 BLUR_THRESHOLD = float(os.environ.get("BLUR_THRESHOLD", 5))
 # leaf check (CLIP, see leaf_check.py): below this leaf score the photo is rejected before diagnosis,
@@ -121,6 +122,13 @@ def blur_score(image):
     return float(laplacian.var())
 
 
+def disease_probabilities(image):
+    pixels = np.asarray(image.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR), dtype=np.float32)[None]
+    interpreter.set_tensor(INPUT["index"], pixels)
+    interpreter.invoke()
+    return interpreter.get_tensor(OUTPUT["index"])[0].astype(np.float64)
+
+
 @app.post("/api/detect-disease")
 def detect_disease():
     upload = request.files.get("image")
@@ -154,18 +162,23 @@ def detect_disease():
         return jsonify({"status": "unclear_image", "crop": crop, "prediction": None,
                         "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
 
-    pixels = np.asarray(image.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR), dtype=np.float32)[None]
-    interpreter.set_tensor(INPUT["index"], pixels)
-    interpreter.invoke()
-    probs = interpreter.get_tensor(OUTPUT["index"])[0].astype(np.float64)
+    probs = disease_probabilities(image)
+    if crop != "rice":
+        # also look closer: average with the centre 70% of the photo, so a spotted leaf among healthy leaves and
+        # soil is not missed (wheat field photos 70.8% -> 77.1%, cotton 91.9% -> 93.8%; rice did not improve)
+        w, h = image.size
+        centre = image.crop((round(w * 0.15), round(h * 0.15), round(w * 0.85), round(h * 0.85)))
+        probs = (probs + disease_probabilities(centre)) / 2
 
     # only compare the diseases of the crop the farmer selected
     candidates = [i for i, label in enumerate(DISEASE_LABELS) if crop is None or label.startswith(crop + "_")]
     scores = probs[candidates] / probs[candidates].sum() * 100
     if crop == "rice":
-        # average with the rice helper model: 63.9% -> 71.7% on rice field photos (docs/RICE_MODEL.md)
+        # combine with the rice helper model, weighted towards it (docs/RICE_MODEL.md): v3 alone mixes up brown spot
+        # and narrow brown spot on clear photos
         helper = leaf_check.rice_probabilities(clip_vector)
-        scores = (scores + np.array([helper[DISEASE_LABELS[i]] * 100 for i in candidates])) / 2
+        helper_scores = np.array([helper[DISEASE_LABELS[i]] * 100 for i in candidates])
+        scores = RICE_HELPER_WEIGHT * helper_scores + (1 - RICE_HELPER_WEIGHT) * scores
     order = np.argsort(scores)[::-1]
     top3 = [{"label": DISEASE_LABELS[candidates[i]], "confidence": round(float(scores[i]), 1)} for i in order[:3]]
 

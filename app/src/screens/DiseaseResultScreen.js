@@ -7,7 +7,9 @@ import { Feather } from "@expo/vector-icons";
 import { detectDisease } from "../api/client";
 import { saveScan } from "../api/history";
 import Button from "../components/Button";
+import PhotoViewer from "../components/PhotoViewer";
 import { TAB_BAR_SPACE } from "../components/TabBar";
+import { DISEASE_PHOTOS } from "../data/diseasePhotos";
 import { useLanguage } from "../i18n";
 import { useSession } from "../session";
 import { colors, radius, shadow, spacing, type } from "../theme";
@@ -18,6 +20,49 @@ const TONES = {
   disease: { bg: "#B4552F", icon: "alert-octagon", accent: "#FFC98A" },
   unsure: { bg: "#9A6A16", icon: "help-circle", accent: "#F6D488" },
 };
+
+// below the backend's confidence threshold but at least this sure: show the best answer as "Most likely"
+const LIKELY_MIN = 40;
+// possibilities below this are not worth comparing
+const COMPARE_MIN = 10;
+
+// "Most likely" result: the top answers side by side with an example photo, so the farmer can compare
+function CompareCard({ items, onOpen }) {
+  const { t } = useLanguage();
+  return (
+    <View style={styles.compare}>
+      {items.map((item, index) => {
+        const photo = DISEASE_PHOTOS[item.label];
+        return (
+          <View key={item.label} style={[styles.compareRow, index > 0 && styles.rowDivider]}>
+            {photo ? (
+              <Pressable
+                onPress={() => onOpen(item.label)}
+                style={styles.comparePhoto}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={t(`diseases.${item.label}`)}
+              >
+                <Image source={photo.thumb} style={styles.comparePhotoImage} />
+                <View style={styles.compareZoom}>
+                  <Feather name="maximize-2" size={10} color={colors.textOnDark} />
+                </View>
+              </Pressable>
+            ) : (
+              <View style={[styles.comparePhoto, styles.comparePhotoEmpty]}>
+                <Feather name="check-circle" size={22} color={colors.primary} />
+              </View>
+            )}
+            <View style={styles.compareText}>
+              <Text style={styles.compareName}>{t(`diseases.${item.label}`)}</Text>
+              {photo ? <Text style={styles.compareInfo}>{t(`diseaseInfo.${item.label}`)}</Text> : null}
+            </View>
+            <Text style={styles.compareValue}>{Math.round(item.confidence)}%</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
 
 const TREATMENT_SECTIONS = [
   { key: "organic", icon: "feather", tint: colors.primary },
@@ -171,6 +216,9 @@ export default function DiseaseResultScreen({ navigation, route }) {
   const isHealthy = prediction?.is_healthy;
   const unsure = data && data.status !== "ok";
   const tone = unsure ? TONES.unsure : isHealthy ? TONES.healthy : TONES.disease;
+  const likely = data?.status === "not_confident" && prediction?.confidence >= LIKELY_MIN;
+  const compareItems = likely ? data.top3.filter((item) => item.confidence >= COMPARE_MIN) : [];
+  const [zoom, setZoom] = useState(null); // disease label shown large
 
   const treatment = data?.treatment;
   const [keySection, keyIndex] = KEY_STEP[prediction?.label] ?? [];
@@ -183,6 +231,16 @@ export default function DiseaseResultScreen({ navigation, route }) {
       return { title: t("diagnosis.wrongCropTitle", { crop: name }), text: t("diagnosis.wrongCropText", { crop: name }) };
     }
     if (data.status === "unclear_image") return { title: t("diagnosis.unclearTitle"), text: t("diagnosis.unclearText") };
+    if (likely) {
+      const title = t("diagnosis.likelyTitle", { disease: t(`diseases.${prediction.label}`) });
+      const other = compareItems[1];
+      return {
+        title,
+        text: other
+          ? t("diagnosis.likelyText", { other: t(`diseases.${other.label}`) })
+          : t("diagnosis.likelyTextSingle"),
+      };
+    }
     if (data.status === "not_confident")
       return { title: t("diagnosis.notConfidentTitle"), text: t("diagnosis.notConfidentText") };
     if (isHealthy) return { title: t("diagnosis.healthyTitle"), text: t("diagnosis.healthyText") };
@@ -249,7 +307,7 @@ export default function DiseaseResultScreen({ navigation, route }) {
               </View>
               <Text style={styles.resultTitle}>{headline().title}</Text>
               <Text style={styles.resultText}>{headline().text}</Text>
-              {data.status === "ok" ? (
+              {data.status === "ok" || likely ? (
                 <View style={styles.confidenceRow}>
                   <View style={styles.confidenceTrack}>
                     <View
@@ -260,11 +318,18 @@ export default function DiseaseResultScreen({ navigation, route }) {
                     />
                   </View>
                   <Text style={styles.confidenceValue}>
-                    {t("diagnosis.confidence", { value: prediction.confidence })}
+                    {t(likely ? "diagnosis.likelyConfidence" : "diagnosis.confidence", { value: prediction.confidence })}
                   </Text>
                 </View>
               ) : null}
             </View>
+
+            {likely ? (
+              <>
+                <Text style={styles.sectionTitle}>{t("diagnosis.compareTitle")}</Text>
+                <CompareCard items={compareItems} onOpen={setZoom} />
+              </>
+            ) : null}
 
             {keyText ? <KeyStep text={keyText} /> : null}
             {data.status === "ok" && isHealthy ? <HealthyTips /> : null}
@@ -283,7 +348,7 @@ export default function DiseaseResultScreen({ navigation, route }) {
                 </Collapsible>
               ) : null}
 
-              {data.top3?.length ? (
+              {data.top3?.length && !likely ? (
                 <Collapsible icon="bar-chart-2" title={t("diagnosis.others")} initiallyOpen={unsure}>
                   {data.top3.map((item, index) => (
                     <View key={item.label} style={[styles.row, index > 0 && styles.rowDivider]}>
@@ -320,11 +385,44 @@ export default function DiseaseResultScreen({ navigation, route }) {
           </View>
         ) : null}
       </ScrollView>
+
+      <PhotoViewer
+        photo={zoom ? DISEASE_PHOTOS[zoom].full : null}
+        title={zoom ? t(`diseases.${zoom}`) : ""}
+        text={zoom ? t(`diseaseInfo.${zoom}`) : ""}
+        onClose={() => setZoom(null)}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  compare: {
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+  compareRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md },
+  comparePhoto: { width: 64, height: 64, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.surfaceMuted },
+  comparePhotoEmpty: { alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
+  comparePhotoImage: { width: "100%", height: "100%" },
+  compareZoom: {
+    position: "absolute",
+    right: 4,
+    bottom: 4,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "rgba(6,28,17,0.6)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  compareText: { flex: 1 },
+  compareName: { ...type.title, color: colors.text },
+  compareInfo: { ...type.caption, fontSize: 12, lineHeight: 17, color: colors.textMuted, marginTop: 2 },
+  compareValue: { ...type.title, color: colors.text },
+
   fill: { flex: 1, backgroundColor: colors.background },
 
   photoWrap: { height: 280, backgroundColor: colors.primaryDeep },

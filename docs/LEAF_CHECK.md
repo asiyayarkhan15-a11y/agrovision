@@ -45,9 +45,9 @@ the crop the farmer selected.
 
 **Method: a linear probe on CLIP image vectors.** The same CLIP vector of the photo goes into a small
 logistic regression with 4 classes: wheat, rice, cotton, other plant (`ml/models/leaf_check_crops.json`,
-42 KB, trained by `ml/scripts/train_crop_check.py`). Training data: our own crop photos (909 wheat,
-2,631 rice close-ups + 1,308 rice field photos, 1,712 cotton) and 1,568 PlantDoc field photos of 27 other
-plant classes (apple, corn, grape,
+42 KB, trained by `ml/scripts/train_crop_check.py`). Training data: our own crop photos (909 wheat
+close-ups + 104 wheat field photos, 2,631 rice close-ups + 1,308 rice field photos, 1,712 cotton) and
+1,356 PlantDoc field photos of 24 other plant classes (apple, grape,
 pepper, potato, soybean, squash, strawberry, tomato ...). The selected crop's probability must be
 **20% or more**, otherwise the API answers `status: "wrong_crop"` ("This does not look like a wheat leaf").
 Wheat and rice count together, because the two narrow cereal leaves look alike.
@@ -55,15 +55,22 @@ Wheat and rice count together, because the two narrow cereal leaves look alike.
 Held-out test (photos not used for training: 20% of the crop photos, the PlantDoc *test* folder, the rice
 field *test* folder):
 
-| Selected crop | Own photos rejected | Other plants blocked |
+| Selected crop | Own photos rejected | Other plants blocked (corn excluded) |
 |---|---|---|
-| Wheat | 0 / 182 | 188 / 191 (98%) |
-| Rice (close-ups) | 0 / 526 | 188 / 191 (98%) |
+| Wheat (close-ups) | 0 / 182 | 170 / 171 (99%) |
+| Wheat (field photos) | 0 / 32 | |
+| Rice (close-ups) | 0 / 526 | 170 / 171 (99%) |
 | Rice (field photos) | 0 / 238 | |
-| Cotton | 1 / 343 (0.3%) | 163 / 191 (85%) |
+| Cotton | 2 / 343 (0.6%) | 146 / 171 (85%) |
 
-A first version trained without the rice field photos rejected 4% of real rice field photos (52 of
-1,308) as "wrong crop"; adding them fixed this.
+Two problems were found by testing real photos and fixed:
+
+- A version trained without the rice field photos rejected 4% of real rice field photos (52 of 1,308) as
+  "wrong crop"; adding them fixed this.
+- **Corn was removed from "other plants".** PlantDoc's corn rust photos (orange pustules on a long narrow
+  leaf) look like wheat rust, so a textbook wheat stripe rust photo was rejected as "another plant"
+  (wheat score 1.4%). Without corn, and with 104 wheat field photos added, it scores 84%. Corn leaves now
+  pass as wheat/rice, which is safer than rejecting real wheat.
 
 The final model was then retrained on all photos. Duplicates inside the crop datasets may make the
 "own photos rejected" figures slightly optimistic.
@@ -87,7 +94,7 @@ Threshold without code changes: `CROP_THRESHOLD` environment variable.
 
 - A photo that really shows plants (a garden, a flower wallpaper) passes the leaf check; the crop check
   usually stops it.
-- The crop check knows only the 27 other plant classes in PlantDoc. Plants it has never seen (for example
+- The crop check knows only the 24 other plant classes it was trained on (PlantDoc, without corn). Plants it has never seen (for example
   mango or sugarcane) may still pass, and about 1 in 6 other broad leaves passes as cotton.
 - The threshold can be changed without code changes: `LEAF_THRESHOLD` environment variable.
 - Future work: a v4 disease model trained with a 15th "not a leaf" class, small enough to run on the phone.

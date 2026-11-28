@@ -35,3 +35,4 @@ serviceAccountKey.json
 .DS_Store
 Thumbs.db
 .vscode/
+backend/debug_uploads/
