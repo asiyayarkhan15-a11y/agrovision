@@ -24,14 +24,16 @@ import leaf_check
 
 MODELS = Path(__file__).resolve().parents[1] / "ml" / "models"
 DATA = Path(__file__).resolve().parent / "data"
-DISEASE_MODEL = "agrovision_v3"
+# v4: EfficientNetV2-B0 trained on the v3 split (ml/notebooks/agrovision_train_v4_efficientnet.ipynb):
+# 91.8% on the 710 test photos, v3 had 79.4% (docs/MODEL_V4.md)
+DISEASE_MODEL = "agrovision_v4"
 CROP_MODEL = "crop_recommender_v1"
 
 IMG_SIZE = 224
 CONFIDENCE_THRESHOLD = float(os.environ.get("CONFIDENCE_THRESHOLD", 60))
 # rice answers come from two models averaged; at 60, 94% of shown rice diagnoses were right (docs/RICE_MODEL.md)
 RICE_CONFIDENCE_THRESHOLD = float(os.environ.get("RICE_CONFIDENCE_THRESHOLD", 60))
-RICE_HELPER_WEIGHT = 0.75  # share of the CLIP rice helper in the rice answer; the rest is v3
+RICE_HELPER_WEIGHT = 0.75  # share of the CLIP rice helper in the rice answer; the rest is the disease model
 # measured on the training photos: 99% of sharp photos score above 12.7, heavy blur never above 4.8
 BLUR_THRESHOLD = float(os.environ.get("BLUR_THRESHOLD", 5))
 # leaf check (CLIP, see leaf_check.py): below this leaf score the photo is rejected before diagnosis,
@@ -162,20 +164,15 @@ def detect_disease():
         return jsonify({"status": "unclear_image", "crop": crop, "prediction": None,
                         "top3": None, "treatment": None, "model_version": DISEASE_MODEL})
 
+    # v4 alone; the centre-crop averaging that helped v3 made v4 worse on our own photos (docs/MODEL_V4.md)
     probs = disease_probabilities(image)
-    if crop != "rice":
-        # also look closer: average with the centre 70% of the photo, so a spotted leaf among healthy leaves and
-        # soil is not missed (wheat field photos 70.8% -> 77.1%, cotton 91.9% -> 93.8%; rice did not improve)
-        w, h = image.size
-        centre = image.crop((round(w * 0.15), round(h * 0.15), round(w * 0.85), round(h * 0.85)))
-        probs = (probs + disease_probabilities(centre)) / 2
 
     # only compare the diseases of the crop the farmer selected
     candidates = [i for i, label in enumerate(DISEASE_LABELS) if crop is None or label.startswith(crop + "_")]
     scores = probs[candidates] / probs[candidates].sum() * 100
     if crop == "rice":
-        # combine with the rice helper model, weighted towards it (docs/RICE_MODEL.md): v3 alone mixes up brown spot
-        # and narrow brown spot on clear photos
+        # combine with the rice helper model, weighted towards it (docs/RICE_MODEL.md): the disease model alone mixes
+        # up brown spot and narrow brown spot on clear photos (v4 alone got 0 of our 6 rice photos right, combined 6)
         helper = leaf_check.rice_probabilities(clip_vector)
         helper_scores = np.array([helper[DISEASE_LABELS[i]] * 100 for i in candidates])
         scores = RICE_HELPER_WEIGHT * helper_scores + (1 - RICE_HELPER_WEIGHT) * scores

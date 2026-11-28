@@ -10,9 +10,11 @@ diagnosis for half of the photos, and 1 in 4 of those was wrong.
 
 A second, small rice model reads the same CLIP image vector the leaf check already computes (no extra
 time per scan): a logistic regression over the 6 rice classes (`ml/models/rice_probe.json`, trained by
-`ml/scripts/train_rice_probe.py`). For rice, the backend averages its probabilities with v3's.
-Wheat and cotton use v3 alone, averaged over the full photo and its centre 70% (a wheat CLIP helper was
-tried and gave no gain; see the end of this file).
+`ml/scripts/train_rice_probe.py`). For rice, the backend combines its probabilities with the disease
+model's (75% helper). The measurements below were made with v3; since 29 Nov the disease model is v4
+(docs/MODEL_V4.md), and v4 + helper got all 6 of our own rice photos right, against 0 of 6 for v4 alone.
+Wheat and cotton use the disease model alone (a wheat CLIP helper was tried and gave no gain; see the end of
+this file).
 
 Training data: **field photos** (Kaggle `hadiurrahmannabil/rice-leaf-spot-disease-annotated-dataset`,
 CC BY-NC-SA 4.0), phone photos of a leaf on the plant in the field, which is how farmers take them.
