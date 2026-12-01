@@ -20,7 +20,7 @@ The agreement between the mobile app and the Flask backend.
 {
   "status": "ok",
   "models": {
-    "disease": "agrovision_v1",
+    "disease": "agrovision_v4",
     "crop": "crop_recommender_v1"
   }
 }
@@ -104,7 +104,7 @@ prevents answers like "rice disease" for a wheat photo.
     { "label": "wheat_healthy",     "confidence": 0.5 }
   ],
   "treatment": null,
-  "model_version": "agrovision_v1"
+  "model_version": "agrovision_v4"
 }
 ```
 
@@ -113,9 +113,10 @@ prevents answers like "rice disease" for a wheat photo.
 | `status` | Meaning | App shows |
 |---|---|---|
 | `ok` | Confident answer | Disease result + treatment |
-| `not_confident` | Top confidence below **60** | "Not sure — please retake the photo in good light" + `top3` |
+| `not_confident` | Top confidence below **60** | 40-60: "Most likely: …" with example photos to compare; below 40: "Not sure — please retake the photo" + `top3` |
 | `unclear_image` | Photo is too blurry to judge | "Photo is blurry — please retake" (`prediction` and `top3` are `null`) |
-| `not_leaf` | Photo is clearly an everyday object, not a leaf (see `docs/LEAF_CHECK.md`) | "This does not look like a leaf" (`prediction` and `top3` are `null`) |
+| `not_leaf` | CLIP leaf check: not a leaf (see `docs/LEAF_CHECK.md`) | "Please use a picture of a valid leaf." (`prediction` and `top3` are `null`) |
+| `wrong_crop` | CLIP crop check: a leaf, but of another plant than the selected crop | "This does not look like a wheat leaf" (`prediction` and `top3` are `null`) |
 
 The 14 `label` keys:
 

@@ -95,18 +95,9 @@
     "tips": "Tips",
     "profile": "Profile"
   },
-  "soon": {
-    "badge": "Coming soon",
-    "cropsTitle": "Crop recommendation",
-    "cropsText": "Enter your soil test values and get the crops best suited to your land.",
-    "scanTitle": "Disease detection",
-    "scanText": "Choose your crop, take a photo of a leaf and get a diagnosis with treatment advice.",
-    "tipsTitle": "Farming tips",
-    "tipsText": "Practical guidance on irrigation, fertilizer and pest control."
-  },
   "profile": {
     "title": "Profile",
-        "history": "My history",
+    "history": "My history",
     "historySub": "Your saved leaf scans and crop advice",
     "guest": "Guest farmer",
     "guestSub": "Not signed in",
@@ -114,7 +105,6 @@
     "version": "Version {{version}}",
     "logout": "Log out",
     "server": "Server address",
-    "serverAuto": "Detected automatically",
     "serverEdit": "Change",
     "serverSave": "Save",
     "serverReset": "Auto-detect",
@@ -124,7 +114,7 @@
     "serverTesting": "Testing…",
     "serverHint": "Example: http://192.168.1.5:5000"
   },
-    "history": {
+  "history": {
     "title": "My history",
     "subtitle": "Saved on your account",
     "tabScans": "Leaf scans",
@@ -255,10 +245,6 @@
     "retry": "Try again",
     "treatmentTitle": "Treatment",
     "model": "Model: {{version}}",
-    "symptoms": "What you are seeing",
-    "organic": "Without chemicals",
-    "chemical": "Chemical control",
-    "prevention": "Prevention",
     "sourceLabel": "Source: {{name}}",
     "disclaimer": "Always check with your local agriculture extension officer before spraying, and follow the product label.",
     "keyStep": "Most important step",
